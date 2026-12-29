@@ -1,0 +1,442 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'mrgwaliorhacker@gmail.com';
+    }
+
+    function isAllowedCity(cityKey) {
+      return cityKey in [
+        'gwalior',
+        'morena',
+        'bhind',
+        'shivpuri',
+        'guna',
+        'datia',
+        'jhansi',
+        'orchha',
+        'sagar',
+        'vidisha',
+        'bhopal'
+      ];
+    }
+
+    // Validation Blueprint: RouteReport (strictly no PII)
+    function isValidRouteReport(data) {
+      return data.keys().hasAll([
+          'cityKey',
+          'type',
+          'targetRef',
+          'details',
+          'reporterId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'cityKey',
+          'type',
+          'targetRef',
+          'details',
+          'reporterId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.cityKey is string && isAllowedCity(data.cityKey)
+        && data.type is string && data.type in ['diversion', 'new_route', 'fare_update', 'stop_error']
+        && data.targetRef is string && data.targetRef.size() >= 2 && data.targetRef.size() <= 120
+        && data.details is string && data.details.size() >= 10 && data.details.size() <= 600
+        && data.reporterId is string && isValidId(data.reporterId)
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: RouteReportContact (isolated PII subcollection)
+    function isValidRouteReportContact(data) {
+      return data.keys().hasAll(['contact', 'reporterId', 'createdAt'])
+        && data.keys().hasOnly(['contact', 'reporterId', 'createdAt'])
+        && data.contact is string && data.contact.size() >= 3 && data.contact.size() <= 120
+        && data.reporterId is string && isValidId(data.reporterId)
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ParcelOrder (strictly no raw OTP or base64 image)
+    function isValidParcelOrder(data) {
+      return data.keys().hasAll([
+          'orderId',
+          'cityKey',
+          'routeId',
+          'fromStop',
+          'toStop',
+          'isReverse',
+          'estimatedMins',
+          'bufferMins',
+          'itemName',
+          'underTenKg',
+          'payAt',
+          'vehicleId',
+          'photoAttached',
+          'status',
+          'senderUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId',
+          'cityKey',
+          'routeId',
+          'fromStop',
+          'toStop',
+          'isReverse',
+          'estimatedMins',
+          'bufferMins',
+          'itemName',
+          'underTenKg',
+          'boxCount',
+          'unitPriceInr',
+          'totalPriceInr',
+          'isFragile',
+          'payAt',
+          'vehicleId',
+          'photoAttached',
+          'status',
+          'pickupCode',
+          'senderUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.orderId is string && data.orderId.size() >= 5 && data.orderId.size() <= 24 && isValidId(data.orderId)
+        && data.cityKey is string && isAllowedCity(data.cityKey)
+        && data.routeId is string && data.routeId.size() >= 1 && data.routeId.size() <= 24
+        && data.fromStop is string && data.fromStop.size() >= 2 && data.fromStop.size() <= 120
+        && data.toStop is string && data.toStop.size() >= 2 && data.toStop.size() <= 120
+        && data.isReverse is bool
+        && data.estimatedMins is number && data.estimatedMins >= 1 && data.estimatedMins <= 1440
+        && data.bufferMins is number && data.bufferMins == 5
+        && data.itemName is string && data.itemName.size() >= 2 && data.itemName.size() <= 80
+        && data.underTenKg is bool && data.underTenKg == true
+        && (!('boxCount' in data) || (data.boxCount is int && data.boxCount >= 1 && data.boxCount <= 10))
+        && (!('unitPriceInr' in data) || (data.unitPriceInr is int && data.unitPriceInr in [20, 30, 40, 50]))
+        && (!('totalPriceInr' in data) || (data.totalPriceInr is int && data.totalPriceInr >= 20 && data.totalPriceInr <= 500))
+        && (!('boxCount' in data && 'unitPriceInr' in data && 'totalPriceInr' in data) || data.totalPriceInr == data.unitPriceInr * data.boxCount)
+        && (!('isFragile' in data) || data.isFragile is bool)
+        && data.payAt is string && data.payAt in ['pickup', 'drop']
+        && data.vehicleId is string && data.vehicleId.size() >= 2 && data.vehicleId.size() <= 24
+        && data.photoAttached is bool
+        && data.status is string && data.status in ['in_transit', 'delivered', 'cancelled']
+        && (!('pickupCode' in data) || (data.pickupCode is string && data.pickupCode.size() == 4 && data.pickupCode.matches('^[0-9]{4}$')))
+        && data.senderUid is string && isValidId(data.senderUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ParcelHandoverSecret (isolated 4-digit OTP)
+    function isValidParcelSecret(data) {
+      return data.keys().hasAll(['otpCode', 'senderUid', 'createdAt'])
+        && data.keys().hasOnly(['otpCode', 'senderUid', 'createdAt'])
+        && data.otpCode is string && data.otpCode.size() == 4 && data.otpCode.matches('^[0-9]{4}$')
+        && data.senderUid is string && isValidId(data.senderUid)
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: DriverPartner (public-safe vehicle profile; strictly no phone PII)
+    function isValidDriverPartner(data) {
+      return data.keys().hasAll([
+          'partnerId',
+          'cityKey',
+          'routeId',
+          'vehicleId',
+          'vehicleType',
+          'displayName',
+          'status',
+          'applicantUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'partnerId',
+          'cityKey',
+          'routeId',
+          'vehicleId',
+          'vehicleType',
+          'displayName',
+          'status',
+          'applicantUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.partnerId is string && data.partnerId.size() >= 4 && data.partnerId.size() <= 64 && isValidId(data.partnerId)
+        && data.cityKey is string && isAllowedCity(data.cityKey)
+        && data.routeId is string && data.routeId.size() >= 1 && data.routeId.size() <= 24
+        && data.vehicleId is string && data.vehicleId.size() >= 2 && data.vehicleId.size() <= 24
+        && data.vehicleType is string && data.vehicleType in ['auto', 'tempo', 'erickshaw']
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 60
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && data.applicantUid is string && isValidId(data.applicantUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: DriverPartnerContact (private phone isolated in subcollection)
+    function isValidDriverPartnerContact(data) {
+      return data.keys().hasAll(['phone', 'applicantUid', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'applicantUid', 'createdAt'])
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20
+        && data.applicantUid is string && isValidId(data.applicantUid)
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Public Community Route & Diversion Reports (No PII) ----
+    match /route_reports/{reportId} {
+      allow get: if isValidId(reportId) && (
+        existing().status == 'approved'
+        || (isVerifiedUser() && existing().reporterId == request.auth.uid)
+        || isAdmin()
+      );
+
+      allow list: if (
+        existing().status == 'approved'
+        || (isVerifiedUser() && existing().reporterId == request.auth.uid)
+        || isAdmin()
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidRouteReport(incoming())
+        && incoming().reporterId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidRouteReport(incoming())
+        && incoming().reporterId == existing().reporterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Admin moderation (approve / reject / reopen)
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          // Action: Reporter edits own pending submission (terminal states locked)
+          || (
+            existing().reporterId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['cityKey', 'type', 'targetRef', 'details', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(reportId) && (
+        isAdmin()
+        || (isVerifiedUser() && existing().reporterId == request.auth.uid && existing().status == 'pending')
+      );
+
+      // ---- Split PII Subcollection: Optional Reporter Contact ----
+      match /private/{contactId} {
+        allow get: if isValidId(reportId) && isValidId(contactId) && (
+          isAdmin()
+          || (isVerifiedUser() && existing().reporterId == request.auth.uid)
+        );
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(reportId)
+          && isValidId(contactId)
+          && isValidRouteReportContact(incoming())
+          && incoming().reporterId == request.auth.uid
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/route_reports/$(reportId))
+          && getAfter(/databases/$(database)/documents/route_reports/$(reportId)).data.reporterId == request.auth.uid;
+
+        allow update: if false;
+        allow delete: if isValidId(reportId) && isValidId(contactId) && (
+          isAdmin()
+          || (isVerifiedUser() && existing().reporterId == request.auth.uid)
+        );
+      }
+    }
+
+    // ---- Local Route Parcel Orders (No raw OTP in public doc; lookup by exact Order ID) ----
+    match /parcels/{orderId} {
+      // Exact Order ID lookup allowed for receiver tracking; no public list scraping
+      allow get: if isValidId(orderId);
+
+      allow list: if (
+        (isVerifiedUser() && existing().senderUid == request.auth.uid)
+        || isAdmin()
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidParcelOrder(incoming())
+        && incoming().orderId == orderId
+        && incoming().senderUid == request.auth.uid
+        && incoming().status == 'in_transit'
+        && ('boxCount' in incoming())
+        && ('unitPriceInr' in incoming())
+        && ('totalPriceInr' in incoming())
+        && incoming().totalPriceInr == incoming().unitPriceInr * incoming().boxCount
+        && !('pickupCode' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidParcelOrder(incoming())
+        && incoming().orderId == existing().orderId
+        && incoming().senderUid == existing().senderUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Admin override
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          // Action: Sender cancels own in-transit order (terminal states locked)
+          || (
+            existing().senderUid == request.auth.uid
+            && existing().status == 'in_transit'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          // Action: Receiver confirms handover using driver's secret 4-digit OTP
+          || (
+            existing().status == 'in_transit'
+            && incoming().status == 'delivered'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'pickupCode', 'updatedAt'])
+            && ('pickupCode' in incoming())
+            && incoming().pickupCode == get(/databases/$(database)/documents/parcels/$(orderId)/secrets/handover).data.otpCode
+          )
+        );
+
+      allow delete: if isAdmin();
+
+      // ---- Split Secret Subcollection: 4-digit Driver Handover OTP ----
+      match /secrets/{secretId} {
+        allow get: if isValidId(orderId) && isValidId(secretId) && (
+          isAdmin()
+          || (isVerifiedUser() && existing().senderUid == request.auth.uid)
+        );
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(orderId)
+          && isValidId(secretId)
+          && secretId == 'handover'
+          && isValidParcelSecret(incoming())
+          && incoming().senderUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/parcels/$(orderId))
+          && getAfter(/databases/$(database)/documents/parcels/$(orderId)).data.senderUid == request.auth.uid;
+
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ---- Driver & Tempo Partner Onboarding (No phone PII in parent doc) ----
+    match /driver_partners/{partnerId} {
+      allow get: if isValidId(partnerId) && (
+        existing().status == 'approved'
+        || (isVerifiedUser() && existing().applicantUid == request.auth.uid)
+        || isAdmin()
+      );
+
+      allow list: if (
+        existing().status == 'approved'
+        || (isVerifiedUser() && existing().applicantUid == request.auth.uid)
+        || isAdmin()
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(partnerId)
+        && isValidDriverPartner(incoming())
+        && incoming().partnerId == partnerId
+        && incoming().applicantUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(partnerId)
+        && isValidDriverPartner(incoming())
+        && incoming().partnerId == existing().partnerId
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Admin moderation (approve / reject)
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          // Action: Applicant edits own pending application
+          || (
+            existing().applicantUid == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['cityKey', 'routeId', 'vehicleId', 'vehicleType', 'displayName', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(partnerId) && (
+        isAdmin()
+        || (isVerifiedUser() && existing().applicantUid == request.auth.uid && existing().status == 'pending')
+      );
+
+      // ---- Split PII Subcollection: Private Driver Phone Number ----
+      match /private/{contactId} {
+        allow get: if isValidId(partnerId) && isValidId(contactId) && (
+          isAdmin()
+          || (isVerifiedUser() && existing().applicantUid == request.auth.uid)
+        );
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(partnerId)
+          && isValidId(contactId)
+          && contactId == 'contact'
+          && isValidDriverPartnerContact(incoming())
+          && incoming().applicantUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/driver_partners/$(partnerId))
+          && getAfter(/databases/$(database)/documents/driver_partners/$(partnerId)).data.applicantUid == request.auth.uid;
+
+        allow update: if false;
+        allow delete: if isValidId(partnerId) && isValidId(contactId) && (
+          isAdmin()
+          || (isVerifiedUser() && existing().applicantUid == request.auth.uid)
+        );
+      }
+    }
+  }
+}

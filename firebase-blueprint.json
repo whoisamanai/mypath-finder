@@ -1,0 +1,420 @@
+{
+  "entities": {
+    "RouteReport": {
+      "title": "RouteReport",
+      "description": "Public commuter-submitted report for a road diversion, new route, fare update, or stop error (strictly no PII).",
+      "type": "object",
+      "properties": {
+        "cityKey": {
+          "type": "string",
+          "description": "One of the 11 supported city keys.",
+          "enum": [
+            "gwalior",
+            "morena",
+            "bhind",
+            "shivpuri",
+            "guna",
+            "datia",
+            "jhansi",
+            "orchha",
+            "sagar",
+            "vidisha",
+            "bhopal"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "description": "Category of the commuter update.",
+          "enum": ["diversion", "new_route", "fare_update", "stop_error"]
+        },
+        "targetRef": {
+          "type": "string",
+          "description": "Route ID or stop name affected by the report.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "details": {
+          "type": "string",
+          "description": "Clear description of the diversion, new route, fare, or stop correction.",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "reporterId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the commuter who submitted this report.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Moderation status; locked to pending on creation.",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was last updated."
+        }
+      },
+      "required": [
+        "cityKey",
+        "type",
+        "targetRef",
+        "details",
+        "reporterId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RouteReportContact": {
+      "title": "RouteReportContact",
+      "description": "Optional private contact detail isolated in a split subcollection so PII is never publicly readable.",
+      "type": "object",
+      "properties": {
+        "contact": {
+          "type": "string",
+          "description": "Optional email or phone handle for admin follow-up.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "reporterId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent route report.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the contact info was saved."
+        }
+      },
+      "required": ["contact", "reporterId", "createdAt"]
+    },
+    "ParcelOrder": {
+      "title": "ParcelOrder",
+      "description": "Public-safe parcel tracking record along a verified transit route (no raw OTP or base64 image stored here).",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Short tracking ID shared with receiver (e.g. TG-48219).",
+          "minLength": 5,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cityKey": {
+          "type": "string",
+          "description": "One of the 11 supported city keys.",
+          "enum": [
+            "gwalior",
+            "morena",
+            "bhind",
+            "shivpuri",
+            "guna",
+            "datia",
+            "jhansi",
+            "orchha",
+            "sagar",
+            "vidisha",
+            "bhopal"
+          ]
+        },
+        "routeId": {
+          "type": "string",
+          "description": "Verified route ID carrying the parcel.",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "fromStop": {
+          "type": "string",
+          "description": "Pickup stop name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "toStop": {
+          "type": "string",
+          "description": "Destination stop name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "isReverse": {
+          "type": "boolean",
+          "description": "Whether the parcel travels in the reverse direction of the route."
+        },
+        "estimatedMins": {
+          "type": "number",
+          "description": "Approximate route duration between pickup and drop stops in minutes."
+        },
+        "bufferMins": {
+          "type": "number",
+          "description": "Extra handover wait buffer added to ETA (fixed at 5 minutes)."
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Short description of the parcel item.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "underTenKg": {
+          "type": "boolean",
+          "description": "Sender declaration confirming parcel weighs under 10 kg per box and is safe."
+        },
+        "boxCount": {
+          "type": "number",
+          "description": "Number of physical boxes/parcels in this single shipment (1 to 10)."
+        },
+        "unitPriceInr": {
+          "type": "number",
+          "description": "Computed fare per box in INR based on route share (20, 30, 40, or 50)."
+        },
+        "totalPriceInr": {
+          "type": "number",
+          "description": "Total cash payable directly to driver (unitPriceInr * boxCount)."
+        },
+        "isFragile": {
+          "type": "boolean",
+          "description": "Optional fragile handling marker."
+        },
+        "payAt": {
+          "type": "string",
+          "description": "Whether cash is paid directly to the driver at pickup or drop.",
+          "enum": ["pickup", "drop"]
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Unique taxi, tempo, or auto vehicle number entered by sender.",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "photoAttached": {
+          "type": "boolean",
+          "description": "Whether the sender captured a parcel verification photo at handover."
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status; locked once delivered or cancelled.",
+          "enum": ["in_transit", "delivered", "cancelled"]
+        },
+        "pickupCode": {
+          "type": "string",
+          "description": "Populated strictly upon OTP-verified delivery handover.",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sender who created this parcel order.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was last updated."
+        }
+      },
+      "required": [
+        "orderId",
+        "cityKey",
+        "routeId",
+        "fromStop",
+        "toStop",
+        "isReverse",
+        "estimatedMins",
+        "bufferMins",
+        "itemName",
+        "underTenKg",
+        "payAt",
+        "vehicleId",
+        "photoAttached",
+        "status",
+        "senderUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParcelHandoverSecret": {
+      "title": "ParcelHandoverSecret",
+      "description": "Isolated 4-digit driver handover OTP readable strictly by the sender and verified admin.",
+      "type": "object",
+      "properties": {
+        "otpCode": {
+          "type": "string",
+          "description": "4-digit numeric code held by the tempo/auto driver.",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent parcel order.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when secret was created."
+        }
+      },
+      "required": ["otpCode", "senderUid", "createdAt"]
+    },
+    "DriverPartner": {
+      "title": "DriverPartner",
+      "description": "Public-safe driver partner onboarding record (strictly no phone number stored here).",
+      "type": "object",
+      "properties": {
+        "partnerId": {
+          "type": "string",
+          "description": "Unique partner application document ID.",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cityKey": {
+          "type": "string",
+          "description": "One of the 11 supported city keys.",
+          "enum": [
+            "gwalior",
+            "morena",
+            "bhind",
+            "shivpuri",
+            "guna",
+            "datia",
+            "jhansi",
+            "orchha",
+            "sagar",
+            "vidisha",
+            "bhopal"
+          ]
+        },
+        "routeId": {
+          "type": "string",
+          "description": "Primary transit route operated by the driver.",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Vehicle registration or stand unique number.",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "vehicleType": {
+          "type": "string",
+          "description": "Type of permitted local vehicle.",
+          "enum": ["auto", "tempo", "erickshaw"]
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Driver public display name.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "description": "Verification status; locked to pending on creation.",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "applicantUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the driver applicant.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when application was submitted (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when application was last updated."
+        }
+      },
+      "required": [
+        "partnerId",
+        "cityKey",
+        "routeId",
+        "vehicleId",
+        "vehicleType",
+        "displayName",
+        "status",
+        "applicantUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DriverPartnerContact": {
+      "title": "DriverPartnerContact",
+      "description": "Private phone number isolated in an owner-and-admin-only subcollection.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "Driver phone number for admin verification call only.",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "applicantUid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent partner application.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when phone contact was stored."
+        }
+      },
+      "required": ["phone", "applicantUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/route_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/RouteReport" },
+      "description": "Commuter-submitted route, diversion, fare, and stop reports without PII."
+    },
+    "/route_reports/{reportId}/private/{contactId}": {
+      "schema": { "$ref": "#/entities/RouteReportContact" },
+      "description": "Owner-and-admin-only private contact note attached to a route report."
+    },
+    "/parcels/{orderId}": {
+      "schema": { "$ref": "#/entities/ParcelOrder" },
+      "description": "Public-safe parcel tracking record looked up by exact Order ID."
+    },
+    "/parcels/{orderId}/secrets/{secretId}": {
+      "schema": { "$ref": "#/entities/ParcelHandoverSecret" },
+      "description": "Sender-and-admin-only secret containing the 4-digit driver handover OTP."
+    },
+    "/driver_partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/DriverPartner" },
+      "description": "Public-safe driver partner applications and approved vehicle directory (no phone PII)."
+    },
+    "/driver_partners/{partnerId}/private/{contactId}": {
+      "schema": { "$ref": "#/entities/DriverPartnerContact" },
+      "description": "Owner-and-admin-only private phone number for partner verification."
+    }
+  }
+}

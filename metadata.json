@@ -1,0 +1,6 @@
+{
+  "name": "Travel Guide",
+  "description": "Bi-directional bilingual travel, tempo, and bus guide across 11 cities from Chambal and Gwalior to Jhansi, Sagar, Shivpuri, Guna, Vidisha, and Bhopal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

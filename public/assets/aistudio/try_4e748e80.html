@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Complete Bi-Directional Travel, Tempo & Bus Guide from Chambal & Gwalior to Jhansi, Sagar, Shivpuri, Guna, Vidisha & Bhopal." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='41' font-size='26' font-family='system-ui,sans-serif' font-weight='800' fill='%23ffffff' text-anchor='middle'%3ETG%3C/text%3E%3C/svg%3E" />
+  <title>Travel Guide — Gwalior, Chambal, Jhansi, Sagar to Bhopal</title>
+  <script id="faqSchema" type="application/ld+json"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f1f5f9;
+      --surface-deep: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.11);
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0f172a;
+      --accent-text: #ffffff;
+      --inset-pill-bg: #eef2f6;
+      --inset-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.16), inset 0 1px 2px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9);
+      --inset-active-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    #mapBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    header {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* Inset City Selector Pill */
+    .city-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--inset-pill-bg);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: var(--inset-shadow);
+    }
+
+    .city-pill:hover {
+      background: #e6ebf1;
+    }
+
+    .city-pill svg {
+      width: 11px;
+      height: 11px;
+      opacity: 0.75;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tabs, .lang-switch {
+      display: flex;
+      gap: 3px;
+      background: var(--inset-pill-bg);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: var(--inset-shadow);
+    }
+
+    .tab-btn, .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active, .lang-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: var(--inset-active-shadow);
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 9px 10px;
+        gap: 5px;
+      }
+      .brand {
+        font-size: 13.5px;
+        gap: 6px;
+      }
+      .city-pill {
+        font-size: 12px;
+        padding: 4px 9px;
+      }
+      .tab-btn, .lang-btn {
+        padding: 4px 8px;
+        font-size: 11.5px;
+      }
+    }
+
+    /* Searchable City Switcher Popover */
+    .city-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 58px 14px 14px;
+    }
+
+    .city-modal-backdrop.open {
+      display: flex;
+    }
+
+    .city-popover {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    .city-search-input {
+      width: 100%;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      background: #f1f5f9;
+      color: var(--text);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+      margin-bottom: 8px;
+    }
+
+    .city-search-input:focus {
+      border-color: #0f172a;
+      background: #ffffff;
+    }
+
+    .city-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .city-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 9px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .city-option:hover {
+      background: #f1f5f9;
+    }
+
+    .city-option.active {
+      background: #eef2f6;
+      border-color: rgba(15, 23, 42, 0.22);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .city-option-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .city-option-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .city-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .city-option.active .city-badge {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      width: 100%;
+    }
+
+    .inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 145px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    #chat-results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .msg {
+      padding: 13px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      animation: msgIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .msg.user {
+      background: var(--accent);
+      color: var(--accent-text);
+      align-self: flex-end;
+      max-width: 84%;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .msg.bot {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+      max-width: 96%;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .msg.bot.themed {
+      border-color: color-mix(in srgb, var(--rc, #2563eb) 36%, transparent);
+      border-left: 4px solid var(--rc, #2563eb);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--rc, #2563eb) 6.5%, #ffffff) 0%, rgba(255, 255, 255, 0.97) 55%);
+    }
+
+    .slice-card {
+      background: color-mix(in srgb, var(--rc, #2563eb) 4.5%, #ffffff);
+      border: 1px solid color-mix(in srgb, var(--rc, #2563eb) 22%, rgba(15, 23, 42, 0.08));
+      border-left: 5px solid var(--rc, #2563eb);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-top: 8px;
+      opacity: 0;
+      animation: outlineReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .route-pill {
+      display: inline-block;
+      background: var(--rc, #2563eb);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      margin-right: 4px;
+    }
+
+    .dir-pill {
+      display: inline-block;
+      background: color-mix(in srgb, var(--rc, #2563eb) 13%, #ffffff);
+      color: var(--rc, #0f172a);
+      border: 1px solid color-mix(in srgb, var(--rc, #2563eb) 32%, transparent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      margin-right: 4px;
+    }
+
+    .fare-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .loop-badge, .warn-badge, .info-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      line-height: 1.4;
+    }
+
+    .loop-badge {
+      background: color-mix(in srgb, var(--rc, #0f172a) 10%, #f8fafc);
+      color: #0f172a;
+      border-color: color-mix(in srgb, var(--rc, #0f172a) 22%, transparent);
+    }
+
+    .warn-badge {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .info-badge {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-color: #bfdbfe;
+    }
+
+    .summary-line {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .slice-stops {
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .meta-line {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .route-note-inline {
+      font-size: 12px;
+      color: #334155;
+      background: rgba(241, 245, 249, 0.85);
+      padding: 6px 9px;
+      border-radius: 8px;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .fuzzy-tag {
+      font-size: 11px;
+      color: var(--rc, #2563eb);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    /* Step-by-step Staggered Bi-Directional Inline Timeline */
+    .inline-tl {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed color-mix(in srgb, var(--rc, #2563eb) 28%, #e2e8f0);
+    }
+
+    .tl-stop {
+      display: grid;
+      grid-template-columns: 48px 22px 1fr;
+      min-height: 44px;
+      align-items: start;
+      opacity: 0;
+      transform: translateX(-12px);
+      animation: stopStepIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(0.4s + (var(--i, 0) * 210ms));
+    }
+
+    .inline-tl .tl-stop.dimmed {
+      display: none;
+    }
+
+    .inline-tl.expanded .tl-stop.dimmed {
+      display: grid;
+      opacity: 0.58;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .tl-time {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .tl-rail {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .tl-line {
+      position: absolute;
+      top: 14px;
+      bottom: -14px;
+      width: 3.5px;
+      background: var(--rc, #2563eb);
+      opacity: 0.28;
+      border-radius: 4px;
+      transform-origin: top;
+      transform: scaleY(0);
+      animation: lineGrow 0.58s ease-out forwards;
+      animation-delay: calc(0.5s + (var(--i, 0) * 210ms));
+    }
+
+    .tl-line.on {
+      opacity: 0.95;
+    }
+
+    .tl-stop:last-child .tl-line {
+      display: none;
+    }
+
+    .tl-dot {
+      position: relative;
+      z-index: 2;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--rc, #2563eb);
+      margin-top: 3px;
+      transform: scale(0.35);
+      animation: dotPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation-delay: calc(0.4s + (var(--i, 0) * 210ms));
+    }
+
+    .tl-stop.end .tl-dot {
+      background: var(--rc, #2563eb);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc, #2563eb) 22%, transparent);
+    }
+
+    .tl-name {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.3;
+    }
+
+    .tl-stop.on .tl-name {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .tl-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--rc, #2563eb) 11%, #ffffff);
+      color: var(--rc, #1e40af);
+    }
+
+    .tl-tag.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .toggle-full-btn {
+      margin-top: 8px;
+      border: 1px solid color-mix(in srgb, var(--rc, #2563eb) 35%, transparent);
+      background: color-mix(in srgb, var(--rc, #2563eb) 9%, #ffffff);
+      color: var(--rc, #2563eb);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .msg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      color: var(--text);
+      border-color: rgba(15, 23, 42, 0.25);
+    }
+
+    .clear-btn {
+      display: none;
+      margin: 14px auto 0;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .composer-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      bottom: 45%;
+      transform: translateY(50%);
+      transition: bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .composer-wrap.docked {
+      bottom: 0;
+      transform: translateY(0);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+
+    .composer-wrap.hidden {
+      display: none;
+    }
+
+    .composer-wrap.docked .quick-chips {
+      display: none;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 650px;
+      width: 100%;
+    }
+
+    .q-chip {
+      border: 1px solid rgba(15, 23, 42, 0.13);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .q-chip:hover {
+      border-color: #0f172a;
+      background: #fff;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(15, 23, 42, 0.14);
+      border-radius: 999px;
+      padding: 5px 6px 5px 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+    }
+
+    .search-box:focus-within {
+      border-color: #0f172a;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.16);
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      outline: none;
+      color: var(--text);
+      padding: 8px 0;
+      min-width: 0;
+    }
+
+    .mic-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #0f172a;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mic-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .mic-btn.listening {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+      animation: pulse 1.1s infinite;
+    }
+
+    .search-box button[type="submit"] {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .voice-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      min-height: 16px;
+      text-align: center;
+      max-width: 650px;
+    }
+
+    .sec-head {
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .sec-head h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .sec-head p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .route-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--rc, #2563eb);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .route-card h3 {
+      font-size: 15px;
+      margin: 4px 0;
+    }
+
+    .route-card p {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f4f4f5;
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .faq-section {
+      margin-top: 22px;
+    }
+
+    .faq-item {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+    }
+
+    .faq-item summary {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .faq-item p {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes outlineReveal {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes stopStepIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes dotPop {
+      to { transform: scale(1); }
+    }
+
+    @keyframes lineGrow {
+      to { transform: scaleY(1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="mapBg"></canvas>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span class="brand-title" id="brandTitle">Travel Guide</span>
+        <button type="button" class="city-pill" id="cityTrigger" aria-expanded="false" title="Select city">
+          <span id="cityLabel">Gwalior</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="header-right">
+        <nav class="tabs">
+          <button type="button" class="tab-btn active" id="tabChat">Chat</button>
+          <button type="button" class="tab-btn" id="tabRoutes">Routes</button>
+        </nav>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" id="langEn">EN</button>
+          <button type="button" class="lang-btn" id="langHi">हिं</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="city-modal-backdrop" id="cityModal">
+      <div class="city-popover" role="dialog" aria-label="Select City">
+        <input type="text" class="city-search-input" id="citySearchInput" placeholder="Search city (Gwalior, Shivpuri, Guna, Sagar, Vidisha, Bhopal)..." autocomplete="off" />
+        <div class="city-list" id="cityList"></div>
+      </div>
+    </div>
+
+    <div class="content-area" id="scrollArea">
+      <div class="inner">
+        <section id="home" class="view active">
+          <div id="chat-results"></div>
+          <button type="button" class="clear-btn" id="clearChatBtn">Clear chat</button>
+        </section>
+
+        <section id="routes" class="view">
+          <div class="sec-head">
+            <h2 id="routesHead">All Routes in Gwalior</h2>
+            <p id="routesSub">Bi-directional corridors with exact stop order, diversions, loop rules, fares, and timings.</p>
+          </div>
+          <div id="routes-list"></div>
+
+          <div class="faq-section">
+            <div class="sec-head">
+              <h2 id="faqHead">Frequently Asked Questions (200+ Multi-District FAQs)</h2>
+              <p id="faqSub">Instant answers across Chambal, Gwalior, Bundelkhand, Sagar & Bhopal corridors.</p>
+            </div>
+            <div id="faq-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="composer-wrap" id="composerWrap">
+      <form class="search-box" id="searchForm">
+        <input id="queryInput" type="text" placeholder="e.g. Gwalior to Bhopal, Route 2, Sagar, Shivpuri to Guna..." autocomplete="off" />
+        <button type="button" class="mic-btn" id="micBtn" title="Voice input (EN / हिं)" aria-label="Voice input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+            <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+        </button>
+        <button type="submit" id="askBtn">Ask</button>
+      </form>
+      <div class="quick-chips" id="quickChips"></div>
+      <div class="voice-hint" id="voiceHint"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Offline PWA Service Worker Registration
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+      window.addEventListener("offline", () => showToast("Offline mode — using cached routes"));
+      window.addEventListener("online", () => showToast("Back online"));
+
+      let currentCity = "gwalior";
+      let currentLang = "en";
+
+      // =====================================================================
+      // 2. 12 DISTRICTS / HUBS: CHAMBAL → GWALIOR → JHANSI/SAGAR & SHIVPURI/GUNA → BHOPAL
+      // =====================================================================
+      const CITIES = {
+        gwalior: {
+          nameEn: "Gwalior",
+          nameHi: "ग्वालियर",
+          searchKeys: ["gwalior", "gwalir", "gwaliar", "gawlior", "ग्वालियर", "ग्वालिअर"],
+          subEn: "11 Tempo Corridors · Central Hub",
+          subHi: "11 टेम्पो कॉरिडोर · मुख्य हब",
+          chipsEn: [
+            "Gwalior to Bhopal",
+            "Route 6",
+            "Morar to KRG College",
+            "Roxy Pul to 30 Pul"
+          ],
+          chipsHi: [
+            "ग्वालियर से भोपाल",
+            "रूट 6",
+            "मुरार से KRG कॉलेज",
+            "रॉक्सी पुल से ऊँट पुल"
+          ],
+          placeholderEn: "e.g. Gwalior to Bhopal, Route 2, Tatipur to KRG College...",
+          placeholderHi: "जैसे: ग्वालियर से भोपाल, रूट 2, परशुराम से KRG कॉलेज...",
+          routes: [
+            {
+              id: "R-8", color: "#2563eb", name: "Route 8",
+              routeAliases: ["r-8", "r8", "route 8", "route no 8", "रूट 8", "रूट नंबर 8"],
+              timing: "~6:00 AM – 9:30 PM", freq: "5–8 min", fare: "₹10 – ₹25", loopType: "optional",
+              stops: [
+                "Baradari Morar", "Kumarpura", "Tatipur", "Parshuram Chowk", "Akashvani",
+                "Railway Station", "Padav", "Phoolbagh", "Nadi Gate", "Jayendraganj",
+                "Unth Pul", "Hanuman Chauraha", "Nehru Petrol Pump", "Laxmi Ganj", "Gol Pahadiya"
+              ],
+              mins: [0, 5, 8, 13, 20, 25, 30, 33, 36, 40, 43, 47, 52, 56, 62],
+              noteEn: "Bi-directional: Returns to Baradari Morar. Ends at Girwai Naka / Gol Pahadiya.",
+              noteHi: "बाइ-डायरेक्शनल: बारादरी मुरार तक रिटर्न आता है और गिरवाई नाका / गोल पहाड़िया तक जाता है।"
+            },
+            {
+              id: "R-2", color: "#06b6d4", name: "Route 2",
+              routeAliases: ["r-2", "r2", "route 2", "route no 2", "रूट 2", "रूट नंबर 2"],
+              timing: "~6:00 AM – 9:30 PM", freq: "5–8 min", fare: "₹10 – ₹20", loopType: "optional",
+              stops: [
+                "Baradari Morar", "Kumarpura", "Tatipur", "Parshuram Chowk", "Akashvani",
+                "Railway Station", "Padav", "Phoolbagh", "Nadi Gate", "Jayendraganj",
+                "Unth Pul", "Roxy Pul"
+              ],
+              mins: [0, 5, 8, 13, 20, 25, 30, 33, 36, 40, 43, 49],
+              noteEn: "Bi-directional: Returns to Baradari Morar. Ends at Roxy Pul.",
+              noteHi: "बाइ-डायरेक्शनल: बारादरी मुरार तक रिटर्न आता है और रॉक्सी पुल तक जाता है।"
+            },
+            {
+              id: "R-4", color: "#8b5cf6", name: "Route 4",
+              routeAliases: ["r-4", "r4", "route 4", "route no 4", "रूट 4", "रूट नंबर 4"],
+              timing: "~6:00 AM – 9:30 PM", freq: "6–10 min", fare: "₹10 – ₹20", loopType: null,
+              stops: ["DD Nagar", "Pinto Park", "Gola Ka Mandir", "Mela Ground", "Railway Station"],
+              mins: [0, 6, 12, 18, 25],
+              noteEn: "Direct DD Nagar ↔ Gola Ka Mandir ↔ Railway Station.",
+              noteHi: "सीधे डीडी नगर ↔ गोला का मंदिर ↔ रेलवे स्टेशन।"
+            },
+            {
+              id: "R-6", color: "#ec4899", name: "Route 6",
+              routeAliases: ["r-6", "r6", "route 6", "route no 6", "रूट 6", "रूट नंबर 6"],
+              timing: "~6:15 AM – 9:00 PM", freq: "8–12 min", fare: "₹10 – ₹20", loopType: "strict",
+              stops: [
+                "Baradari Morar", "Civil Hospital Morar", "7 No. Chauraha", "MH Chauraha",
+                "Gola Ka Mandir", "Hazira", "Kilagate"
+              ],
+              mins: [0, 4, 8, 15, 24, 32, 38],
+              noteEn: "Direct Morar ↔ Civil Hospital Morar ↔ Sun Temple (Gola Ka Mandir) ↔ Hazira ↔ Kilagate. Strictly follows Morar return loop.",
+              noteHi: "सीधे मुरार ↔ सिविल हॉस्पिटल मुरार ↔ सन टेंपल (गोला का मंदिर) ↔ हजीरा ↔ किलागेट। मुरार रिटर्न लूप स्ट्रिक्टली लागू।"
+            },
+            {
+              id: "R-9", color: "#f97316", name: "Route 9",
+              routeAliases: ["r-9", "r9", "route 9", "route no 9", "रूट 9", "रूट नंबर 9"],
+              timing: "~6:30 AM – 9:00 PM", freq: "8–12 min", fare: "₹10 – ₹25", loopType: "optional",
+              stops: [
+                "Baradari Morar", "Kumarpura", "Tatipur", "Parshuram Chowk", "Govindpuri Chauraha",
+                "High Court", "Jiwaji University", "Chetakpuri Chauraha", "Achaleshwar Mandir",
+                "Jayarogya Hospital", "Aamkhoh", "Kampoo", "KRG College"
+              ],
+              mins: [0, 5, 8, 13, 18, 22, 26, 31, 35, 40, 44, 48, 51],
+              noteEn: "Common with R-2/R-8 till Parshuram Chowk, then turns to Govindpuri, High Court (Alkapuri), University, Chetakpuri, Achaleshwar, Jayarogya (GRMC), Aamkhoh (Gwalior Civil Hospital), Kampoo & ends at KRG College.",
+              noteHi: "परशुराम चौक तक R-2/R-8 के साथ कॉमन, फिर गोविंदपुरी, हाई कोर्ट (अलकापुरी), यूनिवर्सिटी, चेतकपुरी, अचलेश्वर, जयरोग्य (GRMC), आमखो (ग्वालियर सिविल हॉस्पिटल), कंपू और KRG कॉलेज तक जाता है।"
+            },
+            {
+              id: "R-113", color: "#10b981", name: "Route 113",
+              routeAliases: ["r-113", "r113", "route 113", "route no 113", "113", "रूट 113", "रूट नंबर 113"],
+              timing: "~6:30 AM – 9:00 PM", freq: "10–15 min", fare: "₹10 – ₹20", loopType: "optional",
+              stops: [
+                "Govindpuri Chauraha", "High Court", "Jiwaji University", "Chetakpuri Chauraha",
+                "Achaleshwar Mandir", "Jayarogya Hospital", "Aamkhoh", "Kampoo", "KRG College", "Roxy Pul"
+              ],
+              mins: [0, 4, 8, 13, 17, 22, 26, 30, 33, 37],
+              noteEn: "South corridor parallel to Route 9 (tracked separately).",
+              noteHi: "रूट 9 के समानांतर साउथ कॉरिडोर (अलग एंट्री)।"
+            },
+            {
+              id: "R-1", color: "#22c55e", name: "Route 1",
+              routeAliases: ["r-1", "r1", "route 1", "route no 1", "रूट 1", "रूट नंबर 1"],
+              timing: "~6:00 AM – 9:30 PM", freq: "6–10 min", fare: "₹10 – ₹15", loopType: null,
+              stops: ["Hazira", "Padav", "Phoolbagh", "Nadi Gate", "Maharaj Bada"],
+              mins: [0, 8, 11, 14, 20],
+              noteEn: "Hazira & Padav to Maharaj Bada corridor.",
+              noteHi: "हजीरा व पड़ाव से महाराज बाड़ा कॉरिडोर।"
+            },
+            {
+              id: "R-5", color: "#ef4444", name: "Route 5",
+              routeAliases: ["r-5", "r5", "route 5", "route no 5", "रूट 5", "रूट नंबर 5"],
+              timing: "~6:30 AM – 9:00 PM", freq: "10–12 min", fare: "₹10 – ₹20", loopType: null,
+              stops: ["Mallagadha", "Kilagate", "Hazira", "Padav", "Phoolbagh", "Nadi Gate", "Jayendraganj", "Roxy Pul"],
+              mins: [0, 6, 14, 22, 25, 28, 32, 37],
+              noteEn: "Mallagadha & Kilagate connector.",
+              noteHi: "मल्लागढ़ा और किलागेट कनेक्टर।"
+            },
+            {
+              id: "R-17", color: "#0284c7", name: "Route 17",
+              routeAliases: ["r-17", "r17", "route 17", "route no 17", "17", "रूट 17", "रूट नंबर 17"],
+              timing: "Daytime", freq: "10–15 min", fare: "₹10 – ₹15", loopType: null,
+              stops: ["Kilagate", "Nehru Petrol Pump"],
+              mins: [0, 18],
+              noteEn: "Shortcut toward Nehru Petrol Pump.",
+              noteHi: "नेहरू पेट्रोल पंप के लिए शॉर्टकट।"
+            },
+            {
+              id: "R-24", color: "#0ea5e9", name: "Route 24",
+              routeAliases: ["r-24", "r24", "route 24", "route no 24", "24", "रूट 24", "रूट नंबर 24"],
+              timing: "Daytime", freq: "Variable", fare: "₹15 – ₹30", loopType: null,
+              stops: ["Nehru Petrol Pump", "Bahodapur Chauraha", "Gargaj Ke Hanuman", "IIITM", "Banmore"],
+              mins: [0, 12, 22, 32, 50],
+              noteEn: "Nehru Petrol Pump → Bahodapur Chauraha → Gargaj Ke Hanuman → IIITM → Banmore.",
+              noteHi: "नेहरू पंप → बहोड़ापुर चौराहा → गर्गज के हनुमान → IIITM → बानमोर।"
+            },
+            {
+              id: "BAH", color: "#64748b", name: "Bahodapur Link",
+              routeAliases: ["bah", "bahodapur link", "bahodapur route", "बहोड़ापुर लिंक", "बहोड़ापुर रूट"],
+              timing: "Daytime", freq: "Variable", fare: "₹10 – ₹15", loopType: null,
+              stops: ["Nadi Gate", "Bahodapur Chauraha"],
+              mins: [0, 12],
+              noteEn: "North-west link from Nadi Gate to Bahodapur Chauraha.",
+              noteHi: "नदी गेट से बहोड़ापुर चौराहा लिंक।"
+            }
+          ],
+          hubs: [
+            { id: "morar", label: "Baradari (12)", x: 0.84, y: 0.24 }, { id: "hosp", label: "Civil Hosp", x: 0.78, y: 0.16 },
+            { id: "7no", label: "7 No.", x: 0.72, y: 0.21 }, { id: "mh", label: "MH", x: 0.77, y: 0.30 },
+            { id: "kumarpura", label: "Kumarpura", x: 0.74, y: 0.29 }, { id: "tatipur", label: "Tatipur", x: 0.65, y: 0.34 },
+            { id: "parshuram", label: "Parshuram Chowk", x: 0.58, y: 0.34 }, { id: "akash", label: "Akashvani", x: 0.54, y: 0.28 },
+            { id: "station", label: "Station", x: 0.56, y: 0.43 }, { id: "padav", label: "Padav", x: 0.44, y: 0.44 },
+            { id: "phoolbagh", label: "Phoolbagh*", x: 0.40, y: 0.46 }, { id: "nadi", label: "Nadi Gate", x: 0.36, y: 0.49 },
+            { id: "gola", label: "Gola Ka Mandir", x: 0.68, y: 0.54 }, { id: "dd", label: "DD Nagar", x: 0.86, y: 0.62 },
+            { id: "hazira", label: "Hazira", x: 0.48, y: 0.66 }, { id: "kila", label: "Kilagate", x: 0.33, y: 0.62 },
+            { id: "malla", label: "Mallagadha", x: 0.18, y: 0.56 }, { id: "baho", label: "Bahodapur Ch.", x: 0.22, y: 0.38 },
+            { id: "iiitm", label: "IIITM", x: 0.12, y: 0.22 }, { id: "banmore", label: "Banmore", x: 0.08, y: 0.12 },
+            { id: "hanuman", label: "Hanuman Ch.", x: 0.34, y: 0.32 }, { id: "bada", label: "Maharaj Bada", x: 0.35, y: 0.40 },
+            { id: "nehru", label: "Nehru Pump", x: 0.24, y: 0.24 }, { id: "gol", label: "Girwai Naka", x: 0.14, y: 0.18 },
+            { id: "uni", label: "University", x: 0.62, y: 0.76 }, { id: "roxy", label: "Roxy Pul", x: 0.44, y: 0.82 }
+          ],
+          edges: [
+            ["morar","hosp"],["hosp","7no"],["7no","mh"],["mh","morar"],
+            ["morar","kumarpura"],["kumarpura","tatipur"],["tatipur","parshuram"],["parshuram","akash"],
+            ["akash","station"],["station","padav"],["padav","phoolbagh"],["phoolbagh","nadi"],
+            ["nadi","hanuman"],["hanuman","bada"],["hanuman","nehru"],["nehru","gol"],
+            ["station","gola"],["gola","dd"],["gola","hazira"],["hazira","kila"],["kila","malla"],
+            ["nadi","baho"],["hazira","padav"],["parshuram","uni"],["uni","roxy"],["nadi","roxy"],
+            ["nehru","baho"],["baho","iiitm"],["iiitm","banmore"]
+          ],
+          aliases: {
+            "Gol Pahadiya": ["gol pahadiya", "gol pahariya", "girwai naka", "girwai", "pahadiya", "pahariya", "tigra dam", "tigra", "गोल पहाड़िया", "गोल पहाडिया", "गिरवाई नाका", "पहाड़िया", "तिघरा डैम", "तिघरा"],
+            "Gola Ka Mandir": ["gole ke mandir", "gole ka mandir", "gola ka mandir", "gola mandir", "gole mandir", "sun temple", "surya mandir", "sur mandir", "गोले के मंदिर", "गोले का मंदिर", "गोला का मंदिर", "गोला मंदिर", "सन टेंपल", "सूर्य मंदिर"],
+            "Hanuman Chauraha": ["hanuman chauraha", "hanuman chowk", "hanuman", "हनुमान चौराहा", "हनुमान"],
+            "Gargaj Ke Hanuman": ["gargaj ke hanuman", "gargaj", "गर्गज के हनुमान", "गर्गज"],
+            "Bahodapur Chauraha": ["bahodapur chauraha", "bahodapur square", "bhorapur chauraha", "bahodapur", "bhora pur", "bhorapur", "urvai gate", "urwai gate", "बहोड़ापुर चौराहा", "भोरापुर चौराहा", "बहोड़ापुर", "भोरापुर", "उरवाई गेट"],
+            "Phoolbagh": ["phoolbagh", "phool bagh", "phoolbag", "baija tal", "beja tal", "gwalior zoo", "zoo", "फूलबाग", "फूल बाग", "बैजा ताल", "बैजाताल", "ज़ू"],
+            "Baradari Morar": ["बारहदरी", "बहादुरी मुरार", "मुरार बहादुरी", "baradari morar", "morar baradari", "bahaduri morar", "baradari", "baradevi", "badhari", "morar", "maor", "murar", "मुरार", "बारादरी"],
+            "Kumarpura": ["kumarpura", "kumerpura", "kumar pura", "कुमारपुरा", "कुमरपुरा"],
+            "Tatipur": ["tatipur", "thatipur", "thathipur", "tati pur", "तातीपुर", "थाटीपुर"],
+            "Parshuram Chowk": ["parashuram chauraha", "parashuram chowk", "parshuram", "parshuram ji", "परशुराम चौराहा", "परशुराम चौक", "परशुराम", "परशूराम"],
+            "Civil Hospital Morar": ["civil hospital morar", "civil hospital murar", "morar civil hospital", "murar civil hospital", "morar hospital", "murar hospital", "morar hosp", "civil hospital", "मुरार हॉस्पिटल", "मुरार सिविल हॉस्पिटल", "सिविल हॉस्पिटल मुरार", "सिविल हॉस्पिटल"],
+            "7 No. Chauraha": ["7 no chauraha", "7 number chauraha", "7 no", "7 number", "sat no", "sat number", "7no", "7 नं", "7 नंबर", "सात नंबर"],
+            "MH Chauraha": ["mh chauraha", "mh chowk", "mh", "एमएच"],
+            "Govindpuri Chauraha": ["govindpuri chauraha", "govindpuri", "city center", "city centre", "गोविंदपुरी", "गोंदपुरी", "सिटी सेंटर"],
+            "High Court": ["new high court", "high court", "alkapuri chauraha", "alkapuri", "न्यू हाई कोर्ट", "हाई कोर्ट", "अलकापुरी चौराहा", "अलकापुरी"],
+            "Jiwaji University": ["jiwaji university", "university", "jiwaji", "uni", "जीवाजी यूनिवर्सिटी", "यूनिवर्सिटी", "जीवाजी"],
+            "Chetakpuri Chauraha": ["chetakpuri chauraha", "chetakpuri", "चेतकपुरी"],
+            "Achaleshwar Mandir": ["achaleshwar mandir", "achaleshwar temple", "achaleshwar", "अचलेश्वर मंदिर", "अचलेश्वर"],
+            "Jayarogya Hospital": ["jayarogya hospital", "jayarogya", "ja hospital", "grmc", "gajra raja", "cancer hospital", "cancer pahadi", "mandhare ki mata", "mandhre wali mata", "madre ki mata", "mate ki mata", "जयरोग्य", "गजरा राजा", "कैंसर हॉस्पिटल", "कैंसर पहाड़ी", "मांढरे की माता", "मांढरे वाली माता", "मादरे की माता", "माटे की माता"],
+            "Aamkhoh": ["gwalior civil hospital", "civil hospital gwalior", "gwalior hospital", "civil hospital amkho", "civil hospital aamkhoh", "amkho hospital", "aamkhoh hospital", "aamkhoh", "amkhoh", "amkho", "bus stand", "ayurvedic college", "ayurveda college", "ग्वालियर हॉस्पिटल", "ग्वालियर सिविल हॉस्पिटल", "आमखो हॉस्पिटल", "आमखो", "आयुर्वेदिक कॉलेज", "आयुर्वेद महाविद्यालय"],
+            "Kampoo": ["kampoo", "कंपू"],
+            "KRG College": ["krg college kampoo", "krg college", "krg", "केआरजी कॉलेज कंपू", "केआरजी कॉलेज", "केआरजी"],
+            "Roxy Pul": ["roxy pul", "roxy", "रॉक्सी पुल"],
+            "Hazira": ["hazira", "hajira", "jeera", "हजीरा", "जीरा"],
+            "Padav": ["padav", "padaav", "पड़ाव"],
+            "Railway Station": ["gwalior railway station", "gwalior station", "railway station", "railway", "station", "रेलवे स्टेशन", "ग्वालियर स्टेशन", "रेलवे", "स्टेशन"],
+            "Maharaj Bada": ["maharaj bada", "bada", "bade", "बाड़ा", "महाराज बाड़ा"],
+            "DD Nagar": ["dd nagar", "ddnagar", "डीडी नगर"],
+            "Mela Ground": ["mela ground", "mela", "मेला ग्राउंड"],
+            "Nadi Gate": ["nadi gate", "nadigate", "नदी गेट"],
+            "Jayendraganj": ["jayendraganj", "jaderua ganj", "dal bazaar", "dal bazar", "lohiya bazaar", "जयेंद्रगंज", "दाल बाज़ार", "लोहिया बाज़ार"],
+            "Akashvani": ["akashvani", "आकाशवाणी"],
+            "Unth Pul": ["30 pul", "tees pul", "unth pul", "oont pul", "unth", "ऊंट पुल", "ऊँट पुल"],
+            "Nehru Petrol Pump": ["nehru petrol pump", "nehru pump", "petrol pump", "nehru", "नेहरू पेट्रोल पंप", "नेहरू पंप"],
+            "Laxmi Ganj": ["laxmi ganj", "lakshmi ganj", "laxmiganj", "lakshmiganj", "लक्ष्मी गंज", "लक्ष्मीगंज"],
+            "Kilagate": ["gwalior fort", "kila gate", "kilagate", "fort", "kila", "koteshwar", "ग्वालियर फोर्ट", "किलागेट", "किला गेट", "किला", "कोटेश्वर"],
+            "Mallagadha": ["mallagadha", "mallagada", "मल्लागढ़ा"],
+            "IIITM": ["iiitm", "iiit", "ट्रिपल आईटीएम"],
+            "Banmore": ["banmore", "bamor", "बानमोर", "बामोर"]
+          }
+        },
+
+        shivpuri: {
+          nameEn: "Shivpuri",
+          nameHi: "शिवपुरी",
+          searchKeys: ["shivpuri", "shvpuri", "शिवपुरी"],
+          subEn: "4 Corridors · NH-46 Gwalior–Guna, Madhav National Park & Jhansi Rd",
+          subHi: "4 कॉरिडोर · NH-46 ग्वालियर–गुना, माधव नेशनल पार्क व झाँसी रोड",
+          chipsEn: ["SHV-1", "Shivpuri to Guna", "Shivpuri to Bhopal", "Bus Stand to Chhatri"],
+          chipsHi: ["SHV-1", "शिवपुरी से गुना", "शिवपुरी से भोपाल", "बस स्टैंड से छतरी"],
+          placeholderEn: "e.g. SHV-1, Shivpuri to Guna, Shivpuri to Bhopal...",
+          placeholderHi: "जैसे: SHV-1, शिवपुरी से गुना, शिवपुरी से भोपाल...",
+          routes: [
+            {
+              id: "SHV-1", color: "#2563eb", name: "Local Auto / E-Rickshaw: Shivpuri City & Chhatri",
+              routeAliases: ["shv-1", "shv1", "shivpuri local", "शिवपुरी लोकल"],
+              timing: "~6:00 AM – 10:00 PM", freq: "3–5 min", fare: "₹10 – ₹20", loopType: null,
+              stops: ["Shivpuri Bus Stand", "Madhav Chowk", "Scindia Chhatri", "Sakhya Sagar Lake (National Park Gate)", "Shivpuri Railway Station"],
+              mins: [0, 7, 14, 22, 30],
+              noteEn: "Sharing autos & e-rickshaws connecting Bus Stand, Madhav Chowk, Chhatri, and Station.",
+              noteHi: "शिवपुरी बस स्टैंड, माधव चौक, छतरी और रेलवे स्टेशन के बीच लगातार ऑटो व ई-रिक्शा।"
+            },
+            {
+              id: "SHV-2", color: "#10b981", name: "NH-46 Express Bus: Shivpuri ↔ Gwalior",
+              routeAliases: ["shv-2", "shv2", "shivpuri gwalior bus", "शिवपुरी ग्वालियर बस"],
+              timing: "~5:00 AM – 10:30 PM", freq: "10–15 min", fare: "₹110 – ₹170", loopType: null,
+              stops: ["Shivpuri Bus Stand", "Satanwada", "Mohana", "Ghatigaon", "Gwalior (Bus Stand / Jhansi Rd)"],
+              mins: [0, 22, 55, 85, 115],
+              noteEn: "Direct four-lane NH-46 buses between Shivpuri and Gwalior (~115 min).",
+              noteHi: "NH-46 फोर-लेन पर शिवपुरी से ग्वालियर के लिए सीधी बसें (~115 मिनट)।"
+            },
+            {
+              id: "SHV-3", color: "#f97316", name: "NH-46 Highway Bus: Shivpuri ↔ Kolaras & Guna",
+              routeAliases: ["shv-3", "shv3", "shivpuri guna bus", "शिवपुरी गुना बस"],
+              timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹95 – ₹150", loopType: null,
+              stops: ["Shivpuri Bus Stand", "Kolaras", "Badarwas", "Myana", "Guna Bus Stand"],
+              mins: [0, 28, 55, 78, 95],
+              noteEn: "Main NH-46 Bhopal corridor connecting Shivpuri to Kolaras, Badarwas, and Guna.",
+              noteHi: "भोपाल हाईवे (NH-46) पर शिवपुरी से कोलारस, बदरवास और गुना के लिए सीधी बसें।"
+            },
+            {
+              id: "SHV-4", color: "#8b5cf6", name: "NH-27 Bus: Shivpuri ↔ Karera & Jhansi",
+              routeAliases: ["shv-4", "shv4", "shivpuri jhansi bus", "शिवपुरी झांसी बस"],
+              timing: "~6:00 AM – 8:30 PM", freq: "20–30 min", fare: "₹95 – ₹145", loopType: null,
+              stops: ["Shivpuri Bus Stand", "Surwaya", "Karera", "Dinara", "Jhansi Bus Stand"],
+              mins: [0, 20, 48, 70, 95],
+              noteEn: "Connects Shivpuri to Karera and Jhansi via NH-27.",
+              noteHi: "NH-27 के ज़रिए शिवपुरी से करैरा और झाँसी जाने वाली बसें।"
+            }
+          ],
+          hubs: [
+            { id: "sbus", label: "Shivpuri Bus Stand", x: 0.48, y: 0.48 }, { id: "mchowk", label: "Madhav Chowk", x: 0.54, y: 0.44 },
+            { id: "sstn", label: "Shivpuri Station", x: 0.42, y: 0.56 }, { id: "gwl", label: "Gwalior (NH-46)", x: 0.62, y: 0.16 },
+            { id: "kol", label: "Kolaras", x: 0.40, y: 0.68 }, { id: "gun", label: "Guna → Bhopal", x: 0.30, y: 0.86 },
+            { id: "kar", label: "Karera", x: 0.72, y: 0.52 }, { id: "jhs", label: "Jhansi", x: 0.88, y: 0.56 }
+          ],
+          edges: [["sbus","mchowk"],["sbus","sstn"],["sbus","gwl"],["sbus","kol"],["kol","gun"],["sbus","kar"],["kar","jhs"]],
+          aliases: {
+            "Shivpuri Bus Stand": ["shivpuri bus stand", "bus stand", "shivpuri", "शिवपुरी बस स्टैंड", "शिवपुरी"],
+            "Madhav Chowk": ["madhav chowk", "माधव चौक"],
+            "Scindia Chhatri": ["scindia chhatri", "chhatri", "सिंधिया छतरी", "छतरी"],
+            "Shivpuri Railway Station": ["shivpuri railway station", "shivpuri station", "station", "शिवपुरी स्टेशन", "स्टेशन"],
+            "Kolaras": ["kolaras", "कोलारस"],
+            "Badarwas": ["badarwas", "बदरवास"],
+            "Guna Bus Stand": ["guna", "गुना"],
+            "Karera": ["karera", "करैरा"],
+            "Jhansi Bus Stand": ["jhansi", "झाँसी", "झांसी"]
+          }
+        },
+
+        guna: {
+          nameEn: "Guna",
+          nameHi: "गुना",
+          searchKeys: ["guna", "गुना"],
+          subEn: "4 Corridors · NH-46 Shivpuri–Biaora–Bhopal & Ashoknagar",
+          subHi: "4 कॉरिडोर · NH-46 शिवपुरी–ब्यावरा–भोपाल व अशोकनगर",
+          chipsEn: ["GNA-1", "Guna to Bhopal", "Guna to Shivpuri", "Guna to Ashoknagar"],
+          chipsHi: ["GNA-1", "गुना से भोपाल", "गुना से शिवपुरी", "गुना से अशोकनगर"],
+          placeholderEn: "e.g. GNA-1, Guna to Bhopal, Guna to Shivpuri...",
+          placeholderHi: "जैसे: GNA-1, गुना से भोपाल, गुना से शिवपुरी...",
+          routes: [
+            {
+              id: "GNA-1", color: "#2563eb", name: "Local Auto / E-Rickshaw: Guna City & Hanuman Tekri",
+              routeAliases: ["gna-1", "gna1", "guna local", "गुना लोकल"],
+              timing: "~6:00 AM – 10:00 PM", freq: "3–5 min", fare: "₹10 – ₹20", loopType: null,
+              stops: ["Guna Bus Stand", "Guna Railway Station", "Jaistambh Chauraha", "Cantt Guna", "Hanuman Tekri Mandir"],
+              mins: [0, 8, 13, 20, 28],
+              noteEn: "Sharing autos & e-rickshaws connecting Bus Stand, Station, Jaistambh Chauraha & Hanuman Tekri.",
+              noteHi: "गुना बस स्टैंड, स्टेशन, जयस्तंभ चौराहा और हनुमान टेकरी मंदिर के लिए लगातार ऑटो।"
+            },
+            {
+              id: "GNA-2", color: "#f97316", name: "NH-46 Express Bus: Guna ↔ Biaora & Bhopal",
+              routeAliases: ["gna-2", "gna2", "guna bhopal bus", "गुना भोपाल बस"],
+              timing: "~5:00 AM – 11:00 PM", freq: "10–15 min", fare: "₹180 – ₹280", loopType: null,
+              stops: ["Guna Bus Stand", "Ruthiyai", "Chachaura-Binaganj", "Biaora (Rajgarh)", "Narsinghgarh", "Bhopal (Nadra / ISBT)"],
+              mins: [0, 22, 58, 90, 135, 195],
+              noteEn: "Direct NH-46 buses & trains from Guna via Biaora and Narsinghgarh to Bhopal (~3 hr 15 min).",
+              noteHi: "गुना से रुठियाई, चाचौड़ा, ब्यावरा और नरसिंहगढ़ होते हुए भोपाल के लिए सीधी बसें (~3 घंटे 15 मिनट)।"
+            },
+            {
+              id: "GNA-3", color: "#10b981", name: "NH-46 Bus: Guna ↔ Shivpuri & Gwalior",
+              routeAliases: ["gna-3", "gna3", "guna shivpuri bus", "गुना शिवपुरी बस"],
+              timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹95 – ₹250", loopType: null,
+              stops: ["Guna Bus Stand", "Badarwas", "Kolaras", "Shivpuri", "Gwalior"],
+              mins: [0, 40, 67, 95, 210],
+              noteEn: "Northbound NH-46 corridor to Shivpuri (~95 min) and Gwalior (~3.5 hrs).",
+              noteHi: "NH-46 पर उत्तर की ओर शिवपुरी (~95 मिनट) और ग्वालियर के लिए बसें।"
+            },
+            {
+              id: "GNA-4", color: "#8b5cf6", name: "Bus / Train: Guna ↔ Ashoknagar & Bina",
+              routeAliases: ["gna-4", "gna4", "guna ashoknagar bus", "गुना अशोकनगर बस"],
+              timing: "~6:00 AM – 8:30 PM", freq: "20–30 min", fare: "₹55 – ₹110", loopType: null,
+              stops: ["Guna Bus Stand", "Shadora", "Ashoknagar", "Mungaoli", "Bina Junction"],
+              mins: [0, 28, 52, 95, 130],
+              noteEn: "Connects Guna to Ashoknagar and Bina railway junction.",
+              noteHi: "गुना से अशोकनगर और बीना जंक्शन जाने वाली बसें व ट्रेनें।"
+            }
+          ],
+          hubs: [
+            { id: "gbus", label: "Guna Bus Stand", x: 0.48, y: 0.48 }, { id: "gstn", label: "Guna Station", x: 0.42, y: 0.44 },
+            { id: "shv", label: "Shivpuri → Gwalior", x: 0.56, y: 0.16 }, { id: "rut", label: "Ruthiyai", x: 0.44, y: 0.58 },
+            { id: "bia", label: "Biaora (Rajgarh)", x: 0.36, y: 0.72 }, { id: "bpl", label: "Bhopal", x: 0.32, y: 0.88 },
+            { id: "ash", label: "Ashoknagar", x: 0.74, y: 0.48 }, { id: "bin", label: "Bina Jn", x: 0.88, y: 0.54 }
+          ],
+          edges: [["gbus","gstn"],["gbus","shv"],["gbus","rut"],["rut","bia"],["bia","bpl"],["gbus","ash"],["ash","bin"]],
+          aliases: {
+            "Guna Bus Stand": ["guna bus stand", "bus stand", "guna", "गुना बस स्टैंड", "गुना"],
+            "Guna Railway Station": ["guna railway station", "guna station", "station", "गुना स्टेशन", "स्टेशन"],
+            "Hanuman Tekri Mandir": ["hanuman tekri", "हनुमान टेकरी"],
+            "Biaora (Rajgarh)": ["biaora", "rajgarh", "ब्यावरा", "राजगढ़"],
+            "Bhopal (Nadra / ISBT)": ["bhopal", "भोपाल"],
+            "Ashoknagar": ["ashoknagar", "ashok nagar", "अशोकनगर"],
+            "Bina Junction": ["bina", "बीना"]
+          }
+        },
+
+        sagar: {
+          nameEn: "Sagar",
+          nameHi: "सागर",
+          searchKeys: ["sagar", "सागर"],
+          subEn: "4 Corridors · Jhansi–Lalitpur, Bina, Vidisha & Bhopal",
+          subHi: "4 कॉरिडोर · झाँसी–ललितपुर, बीना, विदिशा व भोपाल",
+          chipsEn: ["SGR-1", "Sagar to Bhopal", "Sagar to Jhansi", "Sagar to Vidisha"],
+          chipsHi: ["SGR-1", "सागर से भोपाल", "सागर से झाँसी", "सागर से विदिशा"],
+          placeholderEn: "e.g. SGR-1, Sagar to Bhopal, Sagar to Jhansi...",
+          placeholderHi: "जैसे: SGR-1, सागर से भोपाल, सागर से झाँसी...",
+          routes: [
+            {
+              id: "SGR-1", color: "#2563eb", name: "City Auto / E-Rickshaw: Makronia ↔ Sagar Station & University",
+              routeAliases: ["sgr-1", "sgr1", "sagar local", "सागर लोकल"],
+              timing: "~6:00 AM – 10:00 PM", freq: "3–5 min", fare: "₹10 – ₹25", loopType: null,
+              stops: ["Makronia Station", "Civil Lines Sagar", "Sagar Bus Stand", "Sagar Railway Station", "Lakha Banjara Lake", "Dr. Hari Singh Gour University"],
+              mins: [0, 10, 16, 22, 28, 36],
+              noteEn: "Main city corridor linking Makronia, Civil Lines, Bus Stand, Station, and Central University.",
+              noteHi: "मकरोनिया, सिविल लाइंस, बस स्टैंड, स्टेशन और हरीसिंह गौर यूनिवर्सिटी को जोड़ने वाला मुख्य रूट।"
+            },
+            {
+              id: "SGR-2", color: "#f97316", name: "NH-44 Bus: Sagar ↔ Malthone, Lalitpur & Jhansi",
+              routeAliases: ["sgr-2", "sgr2", "sagar jhansi bus", "सागर झांसी बस"],
+              timing: "~5:30 AM – 9:30 PM", freq: "15–20 min", fare: "₹160 – ₹240", loopType: null,
+              stops: ["Sagar Bus Stand", "Bina Barha", "Malthone", "Lalitpur", "Babina", "Jhansi Bus Stand"],
+              mins: [0, 35, 65, 105, 155, 185],
+              noteEn: "Direct NH-44 highway buses connecting Sagar via Malthone and Lalitpur to Jhansi (~3 hrs).",
+              noteHi: "NH-44 पर सागर से मालथौन और ललितपुर होते हुए झाँसी जाने वाली सीधी बसें (~3 घंटे)।"
+            },
+            {
+              id: "SGR-3", color: "#10b981", name: "NH-146 Bus: Sagar ↔ Rahatgarh, Vidisha & Bhopal",
+              routeAliases: ["sgr-3", "sgr3", "sagar bhopal bus", "सागर भोपाल बस"],
+              timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹150 – ₹230", loopType: null,
+              stops: ["Sagar Bus Stand", "Rahatgarh", "Gyaraspur", "Vidisha", "Raisen", "Bhopal (ISBT / Nadra)"],
+              mins: [0, 35, 75, 105, 135, 175],
+              noteEn: "Direct scenic highway corridor via Rahatgarh, Vidisha, and Raisen to Bhopal (~2 hr 55 min).",
+              noteHi: "सागर से राहतगढ़, विदिशा और रायसेन होते हुए भोपाल जाने वाला सीधा हाईवे रूट (~2 घंटे 55 मिनट)।"
+            },
+            {
+              id: "SGR-4", color: "#8b5cf6", name: "Bus / Train: Sagar ↔ Khurai & Bina Junction",
+              routeAliases: ["sgr-4", "sgr4", "sagar bina bus", "सागर बीना बस"],
+              timing: "~6:00 AM – 9:00 PM", freq: "20 min", fare: "₹55 – ₹90", loopType: null,
+              stops: ["Sagar Bus Stand", "Nariaoli", "Khurai", "Bina Junction"],
+              mins: [0, 22, 48, 75],
+              noteEn: "Connects Sagar to Khurai and Bina rail junction.",
+              noteHi: "सागर से खुरई और बीना जंक्शन जाने वाली बसें व ट्रेनें।"
+            }
+          ],
+          hubs: [
+            { id: "sabus", label: "Sagar Bus Stand", x: 0.50, y: 0.50 }, { id: "mak", label: "Makronia", x: 0.60, y: 0.44 },
+            { id: "jhs", label: "Lalitpur → Jhansi", x: 0.46, y: 0.16 }, { id: "rah", label: "Rahatgarh", x: 0.36, y: 0.56 },
+            { id: "vid", label: "Vidisha", x: 0.22, y: 0.68 }, { id: "bpl", label: "Bhopal", x: 0.10, y: 0.84 },
+            { id: "bin", label: "Bina Jn", x: 0.32, y: 0.32 }
+          ],
+          edges: [["sabus","mak"],["sabus","jhs"],["sabus","rah"],["rah","vid"],["vid","bpl"],["sabus","bin"]],
+          aliases: {
+            "Sagar Bus Stand": ["sagar bus stand", "bus stand", "sagar", "सागर बस स्टैंड", "सागर"],
+            "Makronia Station": ["makronia", "मकरोनिया"],
+            "Sagar Railway Station": ["sagar railway station", "sagar station", "station", "सागर स्टेशन", "स्टेशन"],
+            "Dr. Hari Singh Gour University": ["hari singh gour university", "sagar university", "university", "यूनिवर्सिटी"],
+            "Lalitpur": ["lalitpur", "ललितपुर"],
+            "Rahatgarh": ["rahatgarh", "राहतगढ़"],
+            "Vidisha": ["vidisha", "विदिशा"],
+            "Bhopal (ISBT / Nadra)": ["bhopal", "भोपाल"]
+          }
+        },
+
+        vidisha: {
+          nameEn: "Vidisha",
+          nameHi: "विदिशा",
+          searchKeys: ["vidisha", "bhilsa", "विदिशा"],
+          subEn: "3 Corridors · Sanchi Stupa, Raisen, Sagar & Bhopal",
+          subHi: "3 कॉरिडोर · साँची स्तूप, रायसेन, सागर व भोपाल",
+          chipsEn: ["VDS-1", "Vidisha to Bhopal", "Vidisha to Sanchi", "Vidisha to Sagar"],
+          chipsHi: ["VDS-1", "विदिशा से भोपाल", "विदिशा से साँची", "विदिशा से सागर"],
+          placeholderEn: "e.g. VDS-1, Vidisha to Bhopal, Vidisha to Sanchi Stupa...",
+          placeholderHi: "जैसे: VDS-1, विदिशा से भोपाल, विदिशा से साँची स्तूप...",
+          routes: [
+            {
+              id: "VDS-1", color: "#10b981", name: "Auto / Bus: Vidisha ↔ Udayagiri & Sanchi Stupa",
+              routeAliases: ["vds-1", "vds1", "vidisha sanchi auto", "विदिशा सांची"],
+              timing: "~6:00 AM – 9:30 PM", freq: "5–10 min", fare: "₹15 – ₹30", loopType: null,
+              stops: ["Vidisha Bus Stand", "Vidisha Railway Station", "Udayagiri Caves Turn", "Sanchi Stupa"],
+              mins: [0, 7, 15, 22],
+              noteEn: "Frequent sharing autos & buses from Vidisha Station/Bus Stand to Sanchi Stupa (~10 km).",
+              noteHi: "विदिशा स्टेशन व बस स्टैंड से साँची स्तूप (~10 किमी) के लिए लगातार ऑटो व बसें।"
+            },
+            {
+              id: "VDS-2", color: "#2563eb", name: "Express Bus / MEMU: Vidisha ↔ Sanchi & Bhopal",
+              routeAliases: ["vds-2", "vds2", "vidisha bhopal bus", "विदिशा भोपाल बस"],
+              timing: "~5:30 AM – 10:30 PM", freq: "10–15 min", fare: "₹50 – ₹80", loopType: null,
+              stops: ["Vidisha Bus Stand", "Sanchi", "Salamtpur", "Bhopal (ISBT / Rani Kamlapati / Nadra)"],
+              mins: [0, 18, 35, 65],
+              noteEn: "Super-fast bus & MEMU train connectivity between Vidisha and Bhopal (~55–65 min).",
+              noteHi: "विदिशा से साँची और सलामतपुर होते हुए भोपाल के लिए तेज़ बसें व मेमू ट्रेन (~65 मिनट)।"
+            },
+            {
+              id: "VDS-3", color: "#f97316", name: "NH-146 Bus: Vidisha ↔ Gyaraspur & Sagar",
+              routeAliases: ["vds-3", "vds3", "vidisha sagar bus", "विदिशा सागर बस"],
+              timing: "~6:00 AM – 9:00 PM", freq: "20 min", fare: "₹90 – ₹140", loopType: null,
+              stops: ["Vidisha Bus Stand", "Gyaraspur", "Rahatgarh", "Sagar Bus Stand"],
+              mins: [0, 30, 70, 105],
+              noteEn: "Connects Vidisha to Gyaraspur, Rahatgarh, and Sagar.",
+              noteHi: "विदिशा से ग्यारसपुर, राहतगढ़ और सागर जाने वाली सीधी बसें।"
+            }
+          ],
+          hubs: [
+            { id: "vbus", label: "Vidisha Bus Stand", x: 0.48, y: 0.48 }, { id: "vstn", label: "Vidisha Station", x: 0.54, y: 0.44 },
+            { id: "san", label: "Sanchi Stupa", x: 0.36, y: 0.62 }, { id: "bpl", label: "Bhopal", x: 0.20, y: 0.80 },
+            { id: "sgr", label: "Sagar", x: 0.78, y: 0.24 }
+          ],
+          edges: [["vbus","vstn"],["vbus","san"],["san","bpl"],["vbus","sgr"]],
+          aliases: {
+            "Vidisha Bus Stand": ["vidisha bus stand", "bus stand", "vidisha", "विदिशा बस स्टैंड", "विदिशा"],
+            "Vidisha Railway Station": ["vidisha railway station", "vidisha station", "station", "विदिशा स्टेशन", "स्टेशन"],
+            "Sanchi Stupa": ["sanchi stupa", "sanchi", "साँची", "सांची"],
+            "Bhopal (ISBT / Rani Kamlapati / Nadra)": ["bhopal", "भोपाल"],
+            "Sagar Bus Stand": ["sagar", "सागर"]
+          }
+        },
+
+        bhopal: {
+          nameEn: "Bhopal",
+          nameHi: "भोपाल",
+          searchKeys: ["bhopal", "भोपाल"],
+          subEn: "5 Corridors · ISBT, Rani Kamlapati, Nadra, MP Nagar, New Market & VIP Rd",
+          subHi: "5 कॉरिडोर · ISBT, रानी कमलापति, नादरा, MP नगर, न्यू मार्केट व VIP रोड",
+          chipsEn: ["BPL-1", "Bhopal to Gwalior", "ISBT to New Market", "Rani Kamlapati to Bairagarh"],
+          chipsHi: ["BPL-1", "भोपाल से ग्वालियर", "ISBT से न्यू मार्केट", "रानी कमलापति से बैरागढ़"],
+          placeholderEn: "e.g. BPL-1, Bhopal to Gwalior, ISBT to MP Nagar, Bhopal to Sagar...",
+          placeholderHi: "जैसे: BPL-1, भोपाल से ग्वालियर, ISBT से न्यू मार्केट, भोपाल से सागर...",
+          routes: [
+            {
+              id: "BPL-1", color: "#2563eb", name: "BCLL Red Bus SR-1: Bairagarh ↔ Nadra, MP Nagar & MISROD",
+              routeAliases: ["bpl-1", "bpl1", "sr-1", "sr1", "bhopal sr1", "भोपाल लाल बस"],
+              timing: "~6:00 AM – 10:30 PM", freq: "5–8 min", fare: "₹10 – ₹35", loopType: null,
+              stops: [
+                "Bairagarh (Sant Hirdaram Nagar)", "Lalghati", "VIP Road / Boat Club",
+                "Nadra Bus Stand (Bhopal Jn)", "MP Nagar Zone 1 & 2", "Rani Kamlapati Station (Habibganj)", "Misrod"
+              ],
+              mins: [0, 12, 22, 34, 46, 54, 70],
+              noteEn: "Primary Bhopal City Link (BCLL) spine connecting Bairagarh, VIP Road, Bhopal Jn, MP Nagar & Rani Kamlapati.",
+              noteHi: "भोपाल सिटी लिंक (BCLL) की मुख्य लाइन — बैरागढ़, VIP रोड, भोपाल जंक्शन, MP नगर और रानी कमलापति स्टेशन।"
+            },
+            {
+              id: "BPL-2", color: "#10b981", name: "BCLL City Bus: ISBT Bhopal ↔ DB Mall, New Market & Karond",
+              routeAliases: ["bpl-2", "bpl2", "isbt new market bus", "भोपाल ISBT बस"],
+              timing: "~6:00 AM – 10:00 PM", freq: "6–10 min", fare: "₹10 – ₹30", loopType: null,
+              stops: ["ISBT Bhopal", "DB Mall / MP Nagar", "Board Office", "New Market (TT Nagar)", "Roshanpura", "Bhopal Junction", "Karond Mandi"],
+              mins: [0, 8, 14, 24, 30, 42, 58],
+              noteEn: "Connects ISBT Bhopal and MP Nagar directly to New Market, Bhopal Junction, and Karond.",
+              noteHi: "ISBT भोपाल और MP नगर से न्यू मार्केट, भोपाल जंक्शन और करोंद जाने वाली सिटी बस।"
+            },
+            {
+              id: "BPL-3", color: "#f97316", name: "NH-46 Highway Bus: Bhopal ↔ Biaora, Guna & Gwalior",
+              routeAliases: ["bpl-3", "bpl3", "bhopal gwalior bus", "भोपाल ग्वालियर बस"],
+              timing: "~5:00 AM – 11:00 PM", freq: "15–20 min", fare: "₹350 – ₹550", loopType: null,
+              stops: ["Bhopal (Nadra / ISBT)", "Narsinghgarh", "Biaora", "Guna", "Shivpuri", "Gwalior"],
+              mins: [0, 60, 105, 195, 290, 405],
+              noteEn: "Direct NH-46 four-lane express & sleeper buses from Bhopal to Guna, Shivpuri, and Gwalior.",
+              noteHi: "NH-46 फोर-लेन हाईवे पर भोपाल से गुना, शिवपुरी और ग्वालियर के लिए सीधी एक्सप्रेस व स्लीपर बसें।"
+            },
+            {
+              id: "BPL-4", color: "#8b5cf6", name: "NH-146 Bus: Bhopal ↔ Sanchi, Vidisha & Sagar",
+              routeAliases: ["bpl-4", "bpl4", "bhopal sagar bus", "भोपाल सागर बस"],
+              timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹150 – ₹230", loopType: null,
+              stops: ["Bhopal (ISBT / Nadra)", "Sanchi", "Vidisha", "Rahatgarh", "Sagar Bus Stand"],
+              mins: [0, 50, 65, 135, 175],
+              noteEn: "Connects Bhopal via Sanchi and Vidisha to Sagar (~2 hr 55 min).",
+              noteHi: "भोपाल से साँची और विदिशा होते हुए सागर जाने वाली सीधी बसें (~2 घंटे 55 मिनट)।"
+            }
+          ],
+          hubs: [
+            { id: "isbt", label: "ISBT Bhopal", x: 0.56, y: 0.54 }, { id: "rkm", label: "Rani Kamlapati", x: 0.54, y: 0.64 },
+            { id: "mpn", label: "MP Nagar", x: 0.50, y: 0.56 }, { id: "nad", label: "Bhopal Jn / Nadra", x: 0.46, y: 0.44 },
+            { id: "newm", label: "New Market", x: 0.40, y: 0.56 }, { id: "vip", label: "VIP Rd / Lake", x: 0.32, y: 0.46 },
+            { id: "bai", label: "Bairagarh", x: 0.18, y: 0.40 }, { id: "gun", label: "NH-46 → Guna", x: 0.30, y: 0.18 },
+            { id: "vid", label: "Vidisha → Sagar", x: 0.78, y: 0.22 }
+          ],
+          edges: [
+            ["isbt","mpn"],["mpn","rkm"],["mpn","nad"],["mpn","newm"],["newm","vip"],["vip","bai"],
+            ["nad","gun"],["isbt","vid"]
+          ],
+          aliases: {
+            "ISBT Bhopal": ["isbt bhopal", "isbt", "आईएसबीटी भोपाल", "आईएसबीटी"],
+            "Rani Kamlapati Station (Habibganj)": ["rani kamlapati", "habibganj", "रानी कमलापति", "हबीबगंज"],
+            "MP Nagar Zone 1 & 2": ["mp nagar", "db mall", "board office", "एमपी नगर", "डीबी मॉल"],
+            "Nadra Bus Stand (Bhopal Jn)": ["nadra bus stand", "bhopal junction", "bhopal station", "nadra", "station", "नादरा", "भोपाल स्टेशन", "स्टेशन"],
+            "New Market (TT Nagar)": ["new market", "tt nagar", "न्यू मार्केट"],
+            "VIP Road / Boat Club": ["vip road", "boat club", "upper lake", "वीआईपी रोड", "बोट क्लब"],
+            "Bairagarh (Sant Hirdaram Nagar)": ["bairagarh", "sant hirdaram nagar", "बैरागढ़"],
+            "Gwalior": ["gwalior", "ग्वालियर"],
+            "Sagar Bus Stand": ["sagar", "सागर"]
+          }
+        },
+
+        datia: {
+          nameEn: "Datia",
+          nameHi: "दतिया",
+          searchKeys: ["datia", "datiya", "dhatia", "दतिया", "डाटिया", "दातिया", "दतीया"],
+          subEn: "5 Corridors · Pitambara Peeth, Jhansi & Gwalior",
+          subHi: "5 कॉरिडोर · पीतांबरा पीठ, झाँसी व ग्वालियर",
+          chipsEn: ["DT-1", "Bus Stand to Pitambara Peeth", "Datia to Jhansi", "Datia to Gwalior"],
+          chipsHi: ["DT-1", "बस स्टैंड से पीतांबरा पीठ", "डाटिया से झाँसी", "डाटिया से ग्वालियर"],
+          placeholderEn: "e.g. DT-1, DT-2, Datia Station to Pitambara Peeth...",
+          placeholderHi: "जैसे: DT-1, डाटिया स्टेशन से पीतांबरा पीठ, भिंड से झाँसी...",
+          routes: [
+            {
+              id: "DT-1", color: "#10b981", name: "Local E-Rickshaw / Auto",
+              routeAliases: ["dt-1", "dt1", "dt 1", "datia local", "दतिया लोकल"],
+              timing: "~6:00 AM – 10:00 PM", freq: "3–5 min", fare: "₹10 – ₹20", loopType: null,
+              stops: ["Datia Bus Stand", "Pitambara Peeth", "Rajgarh Chauraha", "Govind Mahal (Datia Palace)", "Datia Railway Station"],
+              mins: [0, 8, 13, 18, 28],
+              noteEn: "Frequent sharing e-rickshaws & autos connecting Bus Stand, Pitambara Peeth, Datia Palace, and Railway Station.",
+              noteHi: "बस स्टैंड, पीतांबरा पीठ, गोविंद महल (दतिया पैलेस) और रेलवे स्टेशन के बीच लगातार ई-रिक्शा व ऑटो।"
+            },
+            {
+              id: "DT-2", color: "#2563eb", name: "NH-44 Bus: Datia ↔ Gwalior",
+              routeAliases: ["dt-2", "dt2", "dt 2", "datia gwalior bus", "दतिया ग्वालियर बस"],
+              timing: "~5:30 AM – 9:30 PM", freq: "10–15 min", fare: "₹70 – ₹110", loopType: null,
+              stops: ["Datia Bus Stand", "Sonagiri Turn", "Dabra", "Sithouli", "Gwalior (Jhansi Road / Bus Stand)"],
+              mins: [0, 18, 42, 72, 90],
+              noteEn: "Regular MP/UP Roadways & private buses on NH-44.",
+              noteHi: "NH-44 पर नियमित बसें।"
+            },
+            {
+              id: "DT-3", color: "#f97316", name: "Bus / Train: Datia ↔ Jhansi & Orchha",
+              routeAliases: ["dt-3", "dt3", "dt 3", "datia jhansi bus", "दतिया झांसी बस"],
+              timing: "~6:00 AM – 9:00 PM", freq: "15–20 min", fare: "₹35 – ₹60", loopType: null,
+              stops: ["Datia Bus Stand", "Datia Railway Station", "Chirula", "Jhansi Railway Station (VGLJ)", "Orchha (via Jhansi Auto)"],
+              mins: [0, 10, 22, 45, 85],
+              noteEn: "Direct buses & MEMU/Express trains to Jhansi (~30–45 min).",
+              noteHi: "झाँसी के लिए सीधी बसें और ट्रेनें।"
+            },
+            {
+              id: "DT-4", color: "#8b5cf6", name: "Bus: Datia ↔ Unnao Balaji & Bhander",
+              routeAliases: ["dt-4", "dt4", "dt 4", "unnao balaji bus", "दतिया भांडेर बस"],
+              timing: "~6:30 AM – 7:30 PM", freq: "20–30 min", fare: "₹25 – ₹55", loopType: null,
+              stops: ["Datia Bus Stand", "Unnao Balaji Sun Temple", "Bhander"],
+              mins: [0, 25, 65],
+              noteEn: "Daytime buses & jeeps to Unnao Balaji Surya Mandir and Bhander.",
+              noteHi: "उनाव बालाजी सूर्य मंदिर व भांडेर के लिए बसें।"
+            },
+            {
+              id: "DT-5", color: "#ec4899", name: "Bus: Datia ↔ Indergarh & Seondha",
+              routeAliases: ["dt-5", "dt5", "dt 5", "datia seondha bus", "दतिया सेंवढ़ा बस"],
+              timing: "~6:30 AM – 7:00 PM", freq: "25–30 min", fare: "₹35 – ₹70", loopType: null,
+              stops: ["Datia Bus Stand", "Tharet", "Indergarh", "Seondha (Ratangarh Mata Link)"],
+              mins: [0, 28, 45, 80],
+              noteEn: "Connects Datia to Indergarh and Seondha.",
+              noteHi: "दतिया से इंदरगढ़ और सेंवढ़ा कनेक्टिविटी।"
+            }
+          ],
+          hubs: [
+            { id: "bus", label: "Datia Bus Stand", x: 0.50, y: 0.50 }, { id: "peeth", label: "Pitambara Peeth", x: 0.42, y: 0.40 },
+            { id: "palace", label: "Govind Mahal", x: 0.34, y: 0.55 }, { id: "stn", label: "Datia Station", x: 0.62, y: 0.54 },
+            { id: "sona", label: "Sonagiri Turn", x: 0.44, y: 0.25 }, { id: "dabra", label: "Dabra", x: 0.36, y: 0.16 },
+            { id: "gwl", label: "Gwalior", x: 0.24, y: 0.10 }, { id: "jhs", label: "Jhansi", x: 0.76, y: 0.72 }
+          ],
+          edges: [["bus","peeth"],["bus","palace"],["bus","stn"],["bus","sona"],["sona","dabra"],["dabra","gwl"],["stn","jhs"]],
+          aliases: {
+            "Datia Bus Stand": ["datia bus stand", "datiya bus stand", "bus stand", "datia", "datiya", "dhatia", "दतिया बस स्टैंड", "डाटिया बस स्टैंड", "दतिया", "डाटिया", "दातिया", "दतीया", "बस स्टैंड"],
+            "Pitambara Peeth": ["pitambara peeth", "pitambra peeth", "pitambara", "pitambra", "baglamukhi", "peeth", "पीतांबरा पीठ", "पीतांबरा"],
+            "Datia Railway Station": ["datia railway station", "datia station", "railway station", "station", "दतिया स्टेशन", "डाटिया स्टेशन", "रेलवे स्टेशन", "स्टेशन"],
+            "Jhansi Railway Station (VGLJ)": ["jhansi railway station", "jhansi station", "jhansi", "झाँसी", "झांसी"]
+          }
+        },
+
+        jhansi: {
+          nameEn: "Jhansi",
+          nameHi: "झाँसी",
+          searchKeys: ["jhansi", "jhanshi", "झाँसी", "झांसी"],
+          subEn: "4 Corridors · Station, Elite, Fort, Sagar & Orchha",
+          subHi: "4 कॉरिडोर · स्टेशन, इलाइट, किला, सागर व ओरछा",
+          chipsEn: ["JH-3", "Jhansi Station to Orchha", "Jhansi to Sagar", "Jhansi to Bhopal"],
+          chipsHi: ["JH-3", "झाँसी स्टेशन से ओरछा", "झाँसी से सागर", "झाँसी से भोपाल"],
+          placeholderEn: "e.g. JH-1, JH-3, Jhansi to Orchha, Jhansi to Sagar...",
+          placeholderHi: "जैसे: JH-1, JH-3, झाँसी से ओरछा, झाँसी से सागर...",
+          routes: [
+            {
+              id: "JH-1", color: "#2563eb", name: "City Auto / E-Rickshaw: Station ↔ BU & Medical College",
+              routeAliases: ["jh-1", "jh1", "jh 1", "jhansi city auto", "झांसी सिटी ऑटो"],
+              timing: "~5:30 AM – 10:30 PM", freq: "2–4 min", fare: "₹10 – ₹25", loopType: null,
+              stops: [
+                "Jhansi Railway Station (VGLJ)", "Chitra Chauraha", "Elite Chauraha", "Jeevan Shah",
+                "Jhansi Bus Stand", "Medical College Jhansi", "Bundelkhand University (BU Jhansi)"
+              ],
+              mins: [0, 6, 12, 17, 22, 32, 42],
+              noteEn: "Main city spine connecting Station, Elite Chauraha, Bus Stand, Medical College & BU Jhansi.",
+              noteHi: "स्टेशन, इलाइट चौराहा, बस स्टैंड, मेडिकल कॉलेज और बुंदेलखंड यूनिवर्सिटी को जोड़ने वाला रूट।"
+            },
+            {
+              id: "JH-2", color: "#ec4899", name: "Heritage Auto: Station ↔ Sadar, Sipri & Jhansi Fort",
+              routeAliases: ["jh-2", "jh2", "jh 2", "jhansi fort auto", "झांसी किला ऑटो"],
+              timing: "~6:00 AM – 9:30 PM", freq: "4–6 min", fare: "₹10 – ₹20", loopType: null,
+              stops: [
+                "Sipri Bazaar", "Jhansi Railway Station (VGLJ)", "Elite Chauraha", "Sadar Bazaar",
+                "Jhansi Fort (Rani Mahal)", "Manik Chowk"
+              ],
+              mins: [0, 10, 22, 28, 35, 42],
+              noteEn: "Direct sharing autos to Sipri Bazaar, Station, Sadar Bazaar, Jhansi Fort, and Manik Chowk.",
+              noteHi: "सीपरी बाज़ार, स्टेशन, सदर बाज़ार, झाँसी किला और मानिक चौक के लिए ऑटो।"
+            },
+            {
+              id: "JH-3", color: "#f97316", name: "Sharing Auto / Tempo: Jhansi ↔ Orchha",
+              routeAliases: ["jh-3", "jh3", "jh 3", "jhansi orchha tempo", "झांसी ओरछा टेम्पो"],
+              timing: "~6:00 AM – 9:00 PM", freq: "5–10 min", fare: "₹25 – ₹40", loopType: null,
+              stops: [
+                "Jhansi Railway Station (VGLJ)", "Elite Chauraha", "Jhansi Bus Stand",
+                "Orchha Railway Station", "Orchha Tigela", "Orchha Ram Raja Temple"
+              ],
+              mins: [0, 12, 20, 34, 40, 48],
+              noteEn: "Frequent sharing autos & tempos to Orchha Railway Station, Tigela & Ram Raja Mandir.",
+              noteHi: "ओरछा रेलवे स्टेशन, तिगेला और राम राजा मंदिर के लिए शेयरिंग ऑटो व टेम्पो।"
+            },
+            {
+              id: "JH-4", color: "#10b981", name: "NH-44 Highway Bus: Jhansi ↔ Lalitpur & Sagar",
+              routeAliases: ["jh-4", "jh4", "jh 4", "jhansi sagar bus", "झांसी सागर बस"],
+              timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹160 – ₹240", loopType: null,
+              stops: ["Jhansi Bus Stand", "Babina", "Lalitpur", "Malthone", "Sagar Bus Stand"],
+              mins: [0, 30, 80, 120, 185],
+              noteEn: "NH-44 highway corridor connecting Jhansi southwards via Lalitpur to Sagar & Bhopal.",
+              noteHi: "NH-44 हाईवे पर झाँसी से ललितपुर होते हुए सागर और भोपाल जाने वाला मुख्य मार्ग।"
+            }
+          ],
+          hubs: [
+            { id: "jstn", label: "Jhansi Station", x: 0.42, y: 0.50 }, { id: "elite", label: "Elite Chauraha", x: 0.52, y: 0.44 },
+            { id: "jbus", label: "Jhansi Bus Stand", x: 0.62, y: 0.48 }, { id: "fort", label: "Jhansi Fort", x: 0.56, y: 0.68 },
+            { id: "orc", label: "Orchha", x: 0.78, y: 0.76 }, { id: "sgr", label: "Lalitpur → Sagar", x: 0.48, y: 0.86 }
+          ],
+          edges: [["jstn","elite"],["elite","jbus"],["jbus","fort"],["jbus","orc"],["jbus","sgr"]],
+          aliases: {
+            "Jhansi Railway Station (VGLJ)": ["jhansi railway station", "jhansi station", "vglj", "railway station", "station", "jhansi", "झाँसी स्टेशन", "झांसी स्टेशन", "रेलवे स्टेशन", "स्टेशन", "झाँसी", "झांसी"],
+            "Elite Chauraha": ["elite chauraha", "elite", "इलाइट चौराहा", "इलाइट"],
+            "Jhansi Bus Stand": ["jhansi bus stand", "bus stand", "झाँसी बस स्टैंड", "बस स्टैंड"],
+            "Jhansi Fort (Rani Mahal)": ["jhansi fort", "rani mahal", "fort", "kila", "झाँसी किला", "किला"],
+            "Orchha Railway Station": ["orchha railway station", "orchha station", "ओरछा स्टेशन"],
+            "Orchha Ram Raja Temple": ["orchha", "ram raja temple", "ओरछा", "राम राजा मंदिर"],
+            "Sagar Bus Stand": ["sagar", "सागर"]
+          }
+        },
+
+        orchha: {
+          nameEn: "Orchha",
+          nameHi: "ओरछा",
+          searchKeys: ["orchha", "orcha", "ओरछा", "ओरचा"],
+          subEn: "3 Corridors · Station, Ram Raja Temple, Fort & Jhansi",
+          subHi: "3 कॉरिडोर · स्टेशन, राम राजा मंदिर, किला व झाँसी",
+          chipsEn: ["OR-1", "Orchha Station to Ram Raja Temple", "Orchha to Jhansi Station"],
+          chipsHi: ["OR-1", "ओरछा स्टेशन से राम राजा मंदिर", "ओरछा से झाँसी स्टेशन"],
+          placeholderEn: "e.g. OR-1, OR-2, Orchha Railway Station to Ram Raja Temple...",
+          placeholderHi: "जैसे: OR-1, OR-2, ओरछा रेलवे स्टेशन से राम राजा मंदिर...",
+          routes: [
+            {
+              id: "OR-1", color: "#f97316", name: "Sharing Auto / Tempo: Orchha Station & Temple ↔ Jhansi",
+              routeAliases: ["or-1", "or1", "or 1", "orchha jhansi auto", "ओरछा झांसी ऑटो"],
+              timing: "~6:00 AM – 9:00 PM", freq: "5–10 min", fare: "₹15 – ₹40", loopType: null,
+              stops: [
+                "Orchha Ram Raja Temple", "Orchha Bus Stand", "Orchha Tigela",
+                "Orchha Railway Station", "Jhansi Bus Stand", "Jhansi Railway Station (VGLJ)"
+              ],
+              mins: [0, 4, 8, 15, 34, 48],
+              noteEn: "Direct sharing autos & tempos linking Orchha Ram Raja Temple, Orchha Railway Station & Jhansi Station.",
+              noteHi: "ओरछा राम राजा मंदिर, ओरछा रेलवे स्टेशन और झाँसी स्टेशन के बीच सीधी शेयरिंग ऑटो व टेम्पो।"
+            },
+            {
+              id: "OR-2", color: "#10b981", name: "Heritage E-Rickshaw Loop: Orchha Monuments & Betwa",
+              routeAliases: ["or-2", "or2", "or 2", "orchha loop", "ओरछा लोकल"],
+              timing: "~6:30 AM – 8:30 PM", freq: "3–5 min", fare: "₹10 – ₹30", loopType: null,
+              stops: [
+                "Orchha Railway Station", "Orchha Ram Raja Temple", "Jahangir Mahal & Raja Mahal",
+                "Chaturbhuj Temple", "Laxmi Narayan Temple", "Betwa River Cenotaphs (Chhatris)",
+                "Orchha Wildlife Sanctuary"
+              ],
+              mins: [0, 12, 17, 22, 28, 35, 42],
+              noteEn: "Local e-rickshaws covering Jahangir Mahal, Laxmi Temple, Betwa Chhatris & Wildlife Sanctuary.",
+              noteHi: "जहांगीर महल, लक्ष्मी मंदिर, बेतवा छतरियाँ और अभयारण्य तक ई-रिक्शा।"
+            }
+          ],
+          hubs: [
+            { id: "ostn", label: "Orchha Station", x: 0.34, y: 0.36 }, { id: "ram", label: "Ram Raja Temple", x: 0.50, y: 0.48 },
+            { id: "mahal", label: "Jahangir Mahal", x: 0.58, y: 0.42 }, { id: "betwa", label: "Betwa Chhatris", x: 0.62, y: 0.58 }
+          ],
+          edges: [["ostn","ram"],["ram","mahal"],["ram","betwa"]],
+          aliases: {
+            "Orchha Railway Station": ["orchha railway station", "orchha station", "railway station", "station", "ओरछा स्टेशन", "रेलवे स्टेशन", "स्टेशन"],
+            "Orchha Ram Raja Temple": ["orchha ram raja temple", "ram raja temple", "orchha", "ओरछा", "राम राजा मंदिर"],
+            "Jahangir Mahal & Raja Mahal": ["jahangir mahal", "raja mahal", "fort", "जहांगीर महल", "किला"],
+            "Betwa River Cenotaphs (Chhatris)": ["betwa river", "betwa", "chhatris", "बेतवा नदी", "बेतवा"]
+          }
+        },
+
+        morena: {
+          nameEn: "Morena",
+          nameHi: "मुरैना",
+          searchKeys: ["morena", "muraina", "मुरैना", "मुरेना"],
+          subEn: "4 Corridors · Gwalior NH-44, Ambah, Sabalgarh & Bateshwar",
+          subHi: "4 कॉरिडोर · ग्वालियर NH-44, अम्बाह, सबलगढ़ व बटेश्वर",
+          chipsEn: ["MR-1", "Morena to Gwalior", "Morena to Bhopal", "Morena Station to Bateshwar"],
+          chipsHi: ["MR-1", "मुरैना से ग्वालियर", "मुरैना से भोपाल", "मुरैना स्टेशन से बटेश्वर"],
+          placeholderEn: "e.g. MR-1, MR-4, Morena to Gwalior, Morena to Bhopal...",
+          placeholderHi: "जैसे: MR-1, MR-4, मुरैना से ग्वालियर, मुरैना से भोपाल...",
+          routes: [
+            {
+              id: "MR-1", color: "#2563eb", name: "NH-44 Bus / Tempo: Morena ↔ Gwalior",
+              routeAliases: ["mr-1", "mr1", "mr 1", "morena gwalior bus", "मुरैना ग्वालियर बस"],
+              timing: "~5:30 AM – 9:30 PM", freq: "10–15 min", fare: "₹45 – ₹70", loopType: null,
+              stops: ["Morena Bus Stand", "Morena Railway Station", "Nurabad", "Banmore", "Gwalior (Bahodapur / Bus Stand)"],
+              mins: [0, 8, 22, 35, 55],
+              noteEn: "Frequent buses & tempos on NH-44 connecting Morena to Banmore and Gwalior.",
+              noteHi: "NH-44 पर मुरैना से बानमोर और ग्वालियर के लिए बसें व टेम्पो।"
+            },
+            {
+              id: "MR-4", color: "#10b981", name: "Heritage Auto Link: Padavali, Mitawali & Bateshwar",
+              routeAliases: ["mr-4", "mr4", "mr 4", "bateshwar auto", "बटेश्वर रूट"],
+              timing: "Daytime", freq: "Sharing / Reserved Auto", fare: "₹30 – ₹60", loopType: null,
+              stops: ["Morena Railway Station", "Rithora Kalan", "Padavali", "Mitawali (Chausath Yogini)", "Bateshwar Temples"],
+              mins: [0, 22, 35, 45, 55],
+              noteEn: "Take bus/auto toward Rithora Kalan, then local auto to Padavali, Mitawali & Bateshwar.",
+              noteHi: "रिठौरा कलां से आगे पडावली, मितावली व बटेश्वर के लिए ऑटो।"
+            }
+          ],
+          hubs: [
+            { id: "mbus", label: "Morena Bus Stand", x: 0.48, y: 0.42 }, { id: "mstn", label: "Morena Station", x: 0.54, y: 0.48 },
+            { id: "ban", label: "Banmore", x: 0.36, y: 0.70 }, { id: "bat", label: "Bateshwar", x: 0.66, y: 0.64 }
+          ],
+          edges: [["mbus","mstn"],["mstn","ban"],["mstn","bat"]],
+          aliases: {
+            "Morena Bus Stand": ["morena bus stand", "bus stand", "morena", "मुरैना बस स्टैंड", "मुरैना"],
+            "Morena Railway Station": ["morena station", "railway station", "station", "मुरैना स्टेशन", "स्टेशन"],
+            "Bateshwar Temples": ["bateshwar", "बटेश्वर"]
+          }
+        },
+
+        bhind: {
+          nameEn: "Bhind",
+          nameHi: "भिंड",
+          searchKeys: ["bhind", "bhindh", "भिंड", "भिण्ड"],
+          subEn: "4 Corridors · Gwalior–Gohad, Mehgaon, Lahar & Ater",
+          subHi: "4 कॉरिडोर · ग्वालियर–गोहद, मेहगांव, लहार व अटेर",
+          chipsEn: ["BH-1", "Bhind to Jhansi", "Bhind to Datia", "Bhind to Bhopal"],
+          chipsHi: ["BH-1", "भिंड से झाँसी", "भिंड से डाटिया", "भिंड से भोपाल"],
+          placeholderEn: "e.g. BH-1, BH-3, Bhind to Jhansi, Bhind to Bhopal...",
+          placeholderHi: "जैसे: BH-1, BH-3, भिंड से झाँसी, भिंड से भोपाल...",
+          routes: [
+            {
+              id: "BH-1", color: "#2563eb", name: "Bus: Bhind ↔ Mehgaon, Gohad & Gwalior",
+              routeAliases: ["bh-1", "bh1", "bh 1", "bhind gwalior bus", "भिंड ग्वालियर बस"],
+              timing: "~5:30 AM – 9:00 PM", freq: "10–15 min", fare: "₹75 – ₹115", loopType: null,
+              stops: ["Bhind Bus Stand", "Mehgaon", "Gohad Chauraha", "Malanpur", "Gola Ka Mandir (Gwalior)"],
+              mins: [0, 28, 55, 78, 100],
+              noteEn: "Primary highway corridor connecting Bhind to Mehgaon, Gohad, Malanpur, and Gwalior.",
+              noteHi: "भिंड से मेहगांव, गोहद, मालनपुर और ग्वालियर के लिए मुख्य बस रूट।"
+            },
+            {
+              id: "BH-3", color: "#f97316", name: "Bus: Bhind ↔ Mihona, Lahar & Bhander (Datia Rd)",
+              routeAliases: ["bh-3", "bh3", "bh 3", "bhind datia bus", "भिंड दतिया बस"],
+              timing: "~6:00 AM – 7:30 PM", freq: "20–25 min", fare: "₹55 – ₹95", loopType: null,
+              stops: ["Bhind Bus Stand", "Ron", "Mihona", "Lahar", "Bhander (Datia Link)"],
+              mins: [0, 25, 45, 70, 95],
+              noteEn: "Shortest direct highway link from Bhind toward Lahar, Bhander, and Datia/Jhansi.",
+              noteHi: "भिंड से लहार, भांडेर और दतिया/झाँसी जाने वाला सबसे छोटा मार्ग।"
+            }
+          ],
+          hubs: [
+            { id: "bbus", label: "Bhind Bus Stand", x: 0.56, y: 0.44 }, { id: "meh", label: "Mehgaon", x: 0.44, y: 0.54 },
+            { id: "lah", label: "Lahar", x: 0.80, y: 0.70 }, { id: "bhd", label: "Bhander → Datia", x: 0.86, y: 0.82 }
+          ],
+          edges: [["bbus","meh"],["bbus","lah"],["lah","bhd"]],
+          aliases: {
+            "Bhind Bus Stand": ["bhind bus stand", "bus stand", "bhind", "भिंड बस स्टैंड", "भिंड", "भिण्ड"],
+            "Mehgaon": ["mehgaon", "मेहगांव"],
+            "Lahar": ["lahar", "लहार"]
+          }
+        }
+      };
+
+      // =====================================================================
+      // 3. WEIGHTED INTER-CITY SHORTEST PATH GRAPH (Gwalior → Bhopal via NH-46 & NH-44/Sagar)
+      // =====================================================================
+      const INTERCITY_EDGES = [
+        // Chambal <-> Gwalior
+        { from: "morena", to: "gwalior", mins: 55, route: { id: "MR-1", color: "#06b6d4", name: "NH-44 Bus / Tempo: Morena → Gwalior", timing: "~5:30 AM – 9:30 PM", freq: "10–15 min", fare: "₹45 – ₹70", stops: ["Morena Bus Stand", "Morena Railway Station", "Nurabad", "Banmore", "Gwalior (Bahodapur / Bus Stand)"], mins: [0, 8, 22, 35, 55] } },
+        { from: "gwalior", to: "morena", mins: 55, route: { id: "MR-1", color: "#06b6d4", name: "NH-44 Bus / Tempo: Gwalior → Morena", timing: "~5:30 AM – 9:30 PM", freq: "10–15 min", fare: "₹45 – ₹70", stops: ["Gwalior (Bahodapur / Bus Stand)", "Banmore", "Nurabad", "Morena Railway Station", "Morena Bus Stand"], mins: [0, 20, 33, 47, 55] } },
+        { from: "bhind", to: "gwalior", mins: 100, route: { id: "BH-1", color: "#2563eb", name: "Highway Bus: Bhind → Gwalior", timing: "~5:30 AM – 9:00 PM", freq: "10–15 min", fare: "₹75 – ₹115", stops: ["Bhind Bus Stand", "Mehgaon", "Gohad Chauraha", "Malanpur", "Gola Ka Mandir (Gwalior)"], mins: [0, 28, 55, 78, 100] } },
+        { from: "gwalior", to: "bhind", mins: 100, route: { id: "BH-1", color: "#2563eb", name: "Highway Bus: Gwalior → Bhind", timing: "~5:30 AM – 9:00 PM", freq: "10–15 min", fare: "₹75 – ₹115", stops: ["Gola Ka Mandir (Gwalior)", "Malanpur", "Gohad Chauraha", "Mehgaon", "Bhind Bus Stand"], mins: [0, 22, 45, 72, 100] } },
+        { from: "bhind", to: "datia", mins: 115, route: { id: "BH-3 / DT-4", color: "#8b5cf6", name: "Shortest Highway: Bhind → Lahar → Bhander → Datia", timing: "~6:00 AM – 7:30 PM", freq: "20–30 min", fare: "₹75 – ₹110", stops: ["Bhind Bus Stand", "Mihona", "Lahar", "Bhander", "Datia Bus Stand"], mins: [0, 45, 70, 95, 115] } },
+        { from: "datia", to: "bhind", mins: 115, route: { id: "DT-4 / BH-3", color: "#8b5cf6", name: "Shortest Highway: Datia → Bhander → Lahar → Bhind", timing: "~6:00 AM – 7:30 PM", freq: "20–30 min", fare: "₹75 – ₹110", stops: ["Datia Bus Stand", "Bhander", "Lahar", "Mihona", "Bhind Bus Stand"], mins: [0, 20, 45, 70, 115] } },
+
+        // Corridor 1: NH-46 Gwalior <-> Shivpuri <-> Guna <-> Bhopal
+        { from: "gwalior", to: "shivpuri", mins: 115, route: { id: "SHV-2", color: "#10b981", name: "NH-46 Express Bus: Gwalior → Shivpuri", timing: "~5:00 AM – 10:30 PM", freq: "10–15 min", fare: "₹110 – ₹170", stops: ["Gwalior (Bus Stand / Jhansi Rd)", "Ghatigaon", "Mohana", "Satanwada", "Shivpuri Bus Stand"], mins: [0, 30, 60, 93, 115] } },
+        { from: "shivpuri", to: "gwalior", mins: 115, route: { id: "SHV-2", color: "#10b981", name: "NH-46 Express Bus: Shivpuri → Gwalior", timing: "~5:00 AM – 10:30 PM", freq: "10–15 min", fare: "₹110 – ₹170", stops: ["Shivpuri Bus Stand", "Satanwada", "Mohana", "Ghatigaon", "Gwalior (Bus Stand / Jhansi Rd)"], mins: [0, 22, 55, 85, 115] } },
+        { from: "shivpuri", to: "guna", mins: 95, route: { id: "SHV-3 / GNA-3", color: "#0ea5e9", name: "NH-46 Highway Bus: Shivpuri → Kolaras → Guna", timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹95 – ₹150", stops: ["Shivpuri Bus Stand", "Kolaras", "Badarwas", "Myana", "Guna Bus Stand"], mins: [0, 28, 55, 78, 95] } },
+        { from: "guna", to: "shivpuri", mins: 95, route: { id: "GNA-3 / SHV-3", color: "#0ea5e9", name: "NH-46 Highway Bus: Guna → Kolaras → Shivpuri", timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹95 – ₹150", stops: ["Guna Bus Stand", "Myana", "Badarwas", "Kolaras", "Shivpuri Bus Stand"], mins: [0, 17, 40, 67, 95] } },
+        { from: "guna", to: "bhopal", mins: 195, route: { id: "GNA-2 / BPL-3", color: "#f97316", name: "NH-46 Express Bus: Guna → Biaora → Bhopal", timing: "~5:00 AM – 11:00 PM", freq: "10–15 min", fare: "₹180 – ₹280", stops: ["Guna Bus Stand", "Ruthiyai", "Chachaura-Binaganj", "Biaora (Rajgarh)", "Narsinghgarh", "Bhopal (Nadra / ISBT)"], mins: [0, 22, 58, 90, 135, 195] } },
+        { from: "bhopal", to: "guna", mins: 195, route: { id: "BPL-3 / GNA-2", color: "#f97316", name: "NH-46 Express Bus: Bhopal → Biaora → Guna", timing: "~5:00 AM – 11:00 PM", freq: "10–15 min", fare: "₹180 – ₹280", stops: ["Bhopal (Nadra / ISBT)", "Narsinghgarh", "Biaora (Rajgarh)", "Chachaura-Binaganj", "Ruthiyai", "Guna Bus Stand"], mins: [0, 60, 105, 137, 173, 195] } },
+
+        // Corridor 2: NH-44 / NH-146 Gwalior <-> Datia <-> Jhansi <-> Sagar <-> Vidisha <-> Bhopal
+        { from: "gwalior", to: "datia", mins: 90, route: { id: "DT-2", color: "#10b981", name: "NH-44 Bus / Train: Gwalior → Datia", timing: "~5:30 AM – 9:30 PM", freq: "10–15 min", fare: "₹70 – ₹110", stops: ["Gwalior (Jhansi Rd / Station)", "Sithouli", "Dabra", "Sonagiri Turn", "Datia Bus Stand"], mins: [0, 18, 48, 72, 90] } },
+        { from: "datia", to: "gwalior", mins: 90, route: { id: "DT-2", color: "#10b981", name: "NH-44 Bus / Train: Datia → Gwalior", timing: "~5:30 AM – 9:30 PM", freq: "10–15 min", fare: "₹70 – ₹110", stops: ["Datia Bus Stand", "Sonagiri Turn", "Dabra", "Sithouli", "Gwalior (Jhansi Rd / Station)"], mins: [0, 18, 42, 72, 90] } },
+        { from: "datia", to: "jhansi", mins: 45, route: { id: "DT-3 / JH-4", color: "#f97316", name: "NH-44 Bus / MEMU: Datia → Jhansi", timing: "~5:30 AM – 10:00 PM", freq: "10–15 min", fare: "₹25 – ₹45", stops: ["Datia Bus Stand", "Datia Railway Station", "Chirula", "Jhansi Railway Station (VGLJ)"], mins: [0, 10, 22, 45] } },
+        { from: "jhansi", to: "datia", mins: 45, route: { id: "JH-4 / DT-3", color: "#f97316", name: "NH-44 Bus / MEMU: Jhansi → Datia", timing: "~5:30 AM – 10:00 PM", freq: "10–15 min", fare: "₹25 – ₹45", stops: ["Jhansi Railway Station (VGLJ)", "Chirula", "Datia Railway Station", "Datia Bus Stand"], mins: [0, 23, 35, 45] } },
+        { from: "jhansi", to: "orchha", mins: 45, route: { id: "JH-3 / OR-1", color: "#ec4899", name: "Sharing Auto / Tempo: Jhansi → Orchha", timing: "~6:00 AM – 9:00 PM", freq: "5–10 min", fare: "₹25 – ₹40", stops: ["Jhansi Railway Station (VGLJ)", "Elite Chauraha", "Jhansi Bus Stand", "Orchha Railway Station", "Orchha Ram Raja Temple"], mins: [0, 12, 20, 34, 48] } },
+        { from: "orchha", to: "jhansi", mins: 45, route: { id: "OR-1 / JH-3", color: "#ec4899", name: "Sharing Auto / Tempo: Orchha → Jhansi", timing: "~6:00 AM – 9:00 PM", freq: "5–10 min", fare: "₹25 – ₹40", stops: ["Orchha Ram Raja Temple", "Orchha Railway Station", "Jhansi Bus Stand", "Jhansi Railway Station (VGLJ)"], mins: [0, 14, 28, 48] } },
+        { from: "jhansi", to: "shivpuri", mins: 95, route: { id: "SHV-4", color: "#8b5cf6", name: "NH-27 Bus: Jhansi → Karera → Shivpuri", timing: "~6:00 AM – 8:30 PM", freq: "20–30 min", fare: "₹95 – ₹145", stops: ["Jhansi Bus Stand", "Dinara", "Karera", "Surwaya", "Shivpuri Bus Stand"], mins: [0, 25, 47, 75, 95] } },
+        { from: "shivpuri", to: "jhansi", mins: 95, route: { id: "SHV-4", color: "#8b5cf6", name: "NH-27 Bus: Shivpuri → Karera → Jhansi", timing: "~6:00 AM – 8:30 PM", freq: "20–30 min", fare: "₹95 – ₹145", stops: ["Shivpuri Bus Stand", "Surwaya", "Karera", "Dinara", "Jhansi Bus Stand"], mins: [0, 20, 48, 70, 95] } },
+        { from: "jhansi", to: "sagar", mins: 185, route: { id: "JH-4 / SGR-2", color: "#2563eb", name: "NH-44 Bus: Jhansi → Lalitpur → Sagar", timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹160 – ₹240", stops: ["Jhansi Bus Stand", "Babina", "Lalitpur", "Malthone", "Sagar Bus Stand"], mins: [0, 30, 80, 120, 185] } },
+        { from: "sagar", to: "jhansi", mins: 185, route: { id: "SGR-2 / JH-4", color: "#2563eb", name: "NH-44 Bus: Sagar → Lalitpur → Jhansi", timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹160 – ₹240", stops: ["Sagar Bus Stand", "Malthone", "Lalitpur", "Babina", "Jhansi Bus Stand"], mins: [0, 65, 105, 155, 185] } },
+        { from: "sagar", to: "vidisha", mins: 105, route: { id: "SGR-3 / VDS-3", color: "#10b981", name: "NH-146 Bus: Sagar → Rahatgarh → Vidisha", timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹90 – ₹140", stops: ["Sagar Bus Stand", "Rahatgarh", "Gyaraspur", "Vidisha Bus Stand"], mins: [0, 35, 75, 105] } },
+        { from: "vidisha", to: "sagar", mins: 105, route: { id: "VDS-3 / SGR-3", color: "#10b981", name: "NH-146 Bus: Vidisha → Rahatgarh → Sagar", timing: "~5:30 AM – 10:00 PM", freq: "15–20 min", fare: "₹90 – ₹140", stops: ["Vidisha Bus Stand", "Gyaraspur", "Rahatgarh", "Sagar Bus Stand"], mins: [0, 30, 70, 105] } },
+        { from: "vidisha", to: "bhopal", mins: 65, route: { id: "VDS-2 / BPL-4", color: "#2563eb", name: "Express Bus / MEMU: Vidisha → Sanchi → Bhopal", timing: "~5:30 AM – 10:30 PM", freq: "10–15 min", fare: "₹50 – ₹80", stops: ["Vidisha Bus Stand", "Sanchi", "Salamtpur", "Bhopal (ISBT / Nadra)"], mins: [0, 18, 35, 65] } },
+        { from: "bhopal", to: "vidisha", mins: 65, route: { id: "BPL-4 / VDS-2", color: "#2563eb", name: "Express Bus / MEMU: Bhopal → Sanchi → Vidisha", timing: "~5:30 AM – 10:30 PM", freq: "10–15 min", fare: "₹50 – ₹80", stops: ["Bhopal (ISBT / Nadra)", "Salamtpur", "Sanchi", "Vidisha Bus Stand"], mins: [0, 30, 47, 65] } }
+      ];
+
+      function findShortestIntercityLegs(fromCityKey, toCityKey) {
+        if (fromCityKey === toCityKey) return null;
+        const dist = {}, prev = {}, unvisited = new Set(Object.keys(CITIES));
+        unvisited.forEach(k => dist[k] = Infinity);
+        dist[fromCityKey] = 0;
+
+        while (unvisited.size) {
+          let u = null;
+          for (const k of unvisited) if (u === null || dist[k] < dist[u]) u = k;
+          if (u === null || dist[u] === Infinity || u === toCityKey) break;
+          unvisited.delete(u);
+
+          for (const edge of INTERCITY_EDGES.filter(e => e.from === u)) {
+            const alt = dist[u] + edge.mins;
+            if (alt < dist[edge.to]) {
+              dist[edge.to] = alt;
+              prev[edge.to] = edge;
+            }
+          }
+        }
+
+        if (!prev[toCityKey]) return null;
+        const legs = [];
+        let curr = toCityKey;
+        while (prev[curr]) {
+          const edge = prev[curr];
+          legs.unshift({ route: edge.route, stops: edge.route.stops, mins: edge.mins, isReverse: false });
+          curr = edge.from;
+        }
+        return legs;
+      }
+
+      // =====================================================================
+      // 4. 200+ MULTI-DISTRICT FAQs GENERATOR & JSON-LD INJECTION
+      // =====================================================================
+      const CURATED_FAQS = [
+        {
+          qEn: "What are the two main highway corridors from Gwalior to Bhopal?",
+          aEn: "1) NH-46 Corridor via Shivpuri, Guna, and Biaora (~6.5–7 hrs). 2) NH-44 / NH-146 Bundelkhand–Sagar Corridor via Datia, Jhansi, Sagar, and Vidisha (~8 hrs).",
+          qHi: "ग्वालियर से भोपाल जाने के दो मुख्य हाईवे मार्ग कौन-से हैं?",
+          aHi: "1) NH-46 मार्ग: शिवपुरी, गुना और ब्यावरा होते हुए (~6.5–7 घंटे)। 2) NH-44 / NH-146 मार्ग: दतिया, झाँसी, सागर और विदिशा होते हुए (~8 घंटे)।"
+        },
+        {
+          qEn: "How many tempo routes are documented in Gwalior?",
+          aEn: "There are 11 documented corridors in Gwalior: R-1, R-2, R-4, R-5, R-6, R-8, R-9, R-113, R-17, R-24, and the Bahodapur Link.",
+          qHi: "ग्वालियर में कुल कितने टेम्पो रूट्स हैं?",
+          aHi: "ग्वालियर में कुल 11 प्रमुख कॉरिडोर हैं: R-1, R-2, R-4, R-5, R-6, R-8, R-9, R-113, R-17, R-24 और बहोड़ापुर लिंक।"
+        },
+        {
+          qEn: "What is the shortest route from Bhind to Jhansi?",
+          aEn: "Take the direct highway bus from Bhind via Lahar and Bhander to Datia (~115 min), then connect via NH-44 bus or MEMU train from Datia to Jhansi (~45 min).",
+          qHi: "भिंड से झाँसी जाने का सबसे छोटा रास्ता कौन-सा है?",
+          aHi: "भिंड से लहार और भांडेर होते हुए दतिया (~115 मिनट) जाएं, और वहाँ से NH-44 बस या मेमू ट्रेन से झाँसी (~45 मिनट) पहुँचें।"
+        },
+        {
+          qEn: "How do I travel from Sagar to Bhopal by road?",
+          aEn: "Take a direct NH-146 bus from Sagar Bus Stand via Rahatgarh, Gyaraspur, Vidisha, and Raisen to Bhopal ISBT/Nadra (~175 minutes).",
+          qHi: "सागर से भोपाल सड़क मार्ग से कैसे जाएं?",
+          aHi: "सागर बस स्टैंड से राहतगढ़, ग्यारसपुर, विदिशा और रायसेन होते हुए भोपाल ISBT/नादरा के लिए सीधी NH-146 बसें चलती हैं (~175 मिनट)।"
+        },
+        {
+          qEn: "How to visit Sanchi Stupa from Vidisha or Bhopal?",
+          aEn: "Sanchi Stupa is 22 minutes from Vidisha by auto/bus and ~50 minutes from Bhopal on the Vidisha highway.",
+          qHi: "विदिशा या भोपाल से साँची स्तूप कैसे जाएं?",
+          aHi: "साँची स्तूप विदिशा से ऑटो/बस द्वारा ~22 मिनट और भोपाल से विदिशा हाईवे पर ~50 मिनट की दूरी पर है।"
+        },
+        {
+          qEn: "How do I travel from Jhansi Railway Station to Orchha Ram Raja Temple?",
+          aEn: "Frequent sharing autos and tempos run from Jhansi Railway Station (VGLJ) and Bus Stand via Orchha Railway Station to Ram Raja Temple in ~45 minutes (₹25–₹40).",
+          qHi: "झाँसी रेलवे स्टेशन से ओरछा राम राजा मंदिर कैसे जाएं?",
+          aHi: "झाँसी स्टेशन (VGLJ) और बस स्टैंड से ओरछा रेलवे स्टेशन होते हुए राम राजा मंदिर के लिए हर 5–10 मिनट में शेयरिंग ऑटो व टेम्पो मिलते हैं (~45 मिनट)।"
+        }
+      ];
+
+      function generateAllMultiCityFaqs() {
+        const list = [...CURATED_FAQS];
+        Object.values(CITIES).forEach(c => {
+          c.routes.forEach(r => {
+            const first = r.stops[0];
+            const last = r.stops[r.stops.length - 1];
+            const mid = r.stops[Math.floor(r.stops.length / 2)];
+            const totalTime = r.mins[r.mins.length - 1] || 20;
+
+            list.push({
+              qEn: `[${c.nameEn}] Which tempo/bus goes from ${first} to ${last}?`,
+              aEn: `Take ${r.id} (${r.name}) in ${c.nameEn}. Travel time is ~${totalTime} min, frequency is ${r.freq}, and typical fare is ${r.fare || "₹10–₹30"}.`,
+              qHi: `[${c.nameHi}] ${first} से ${last} के लिए कौन-सा रूट चलता है?`,
+              aHi: `${c.nameHi} में ${r.id} (${r.name}) लें। कुल समय लगभग ${totalTime} मिनट, फ्रीक्वेंसी ${r.freq} और किराया ${r.fare || "₹10–₹30"} है।`
+            });
+
+            list.push({
+              qEn: `[${c.nameEn}] Can I travel in reverse from ${last} back to ${first} on ${r.id}?`,
+              aEn: `Yes, ${r.id} (${r.name}) is bi-directional and operates both ways between ${first} and ${last} from ${r.timing}.`,
+              qHi: `[${c.nameHi}] क्या ${r.id} पर ${last} से वापस ${first} आ सकते हैं?`,
+              aHi: `हाँ, ${r.id} (${r.name}) बाइ-डायरेक्शनल है और ${r.timing} तक दोनों दिशाओं में चलता है।`
+            });
+
+            if (mid && mid !== first && mid !== last) {
+              list.push({
+                qEn: `[${c.nameEn}] Does ${r.id} stop at ${mid}?`,
+                aEn: `Yes, ${mid} is an official stop on ${r.id} (${r.name}) between ${first} and ${last}.`,
+                qHi: `[${c.nameHi}] क्या ${r.id} का स्टॉप ${mid} पर है?`,
+                aHi: `हाँ, ${first} और ${last} के बीच ${mid} पर ${r.id} (${r.name}) का स्टॉप है।`
+              });
+            }
+          });
+        });
+        return list.slice(0, 210);
+      }
+
+      const ALL_FAQS = generateAllMultiCityFaqs();
+
+      function injectFaqJsonLd() {
+        document.getElementById("faqSchema").textContent = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": ALL_FAQS.map(item => ({
+            "@type": "Question",
+            "name": item.qEn,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": item.aEn
+            }
+          }))
+        });
+      }
+
+      function renderFaqDirectory() {
+        const cNameEn = city().nameEn;
+        const cNameHi = city().nameHi;
+        const filtered = ALL_FAQS.filter(f =>
+          !f.qEn.startsWith("[") ||
+          f.qEn.startsWith(`[${cNameEn}]`)
+        ).slice(0, 35);
+
+        document.getElementById("faqHead").textContent = currentLang === "hi"
+          ? `${cNameHi} व ग्वालियर–भोपाल कॉरिडोर के FAQs (${ALL_FAQS.length}+ सवाल-जवाब)`
+          : `Frequently Asked Questions (${ALL_FAQS.length}+ Multi-District FAQs)`;
+
+        document.getElementById("faqSub").textContent = currentLang === "hi"
+          ? "रूट टाइमिंग, किराया, डायवर्ज़न और इंटरसिटी कनेक्शन के तुरंत जवाब।"
+          : "Instant answers for route timings, fares, diversions, and intercity connections.";
+
+        document.getElementById("faq-list").innerHTML = filtered.map((f, idx) => `
+          <details class="faq-item" ${idx < 3 ? "open" : ""}>
+            <summary>${currentLang === "hi" ? f.qHi : f.qEn}</summary>
+            <p>${currentLang === "hi" ? f.aHi : f.aEn}</p>
+          </details>
+        `).join("");
+      }
+
+      const city = () => CITIES[currentCity];
+      const hasDevanagari = (str) => /[\u0900-\u097F]/.test(str);
+      const replyLang = (raw) => hasDevanagari(raw) ? "hi" : currentLang;
+
+      // =====================================================================
+      // 5. BACKGROUND CANVAS MAP
+      // =====================================================================
+      const canvas = document.getElementById("mapBg");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, nodes = [], pulses = [];
+      const MAP_W = 1280, MAP_H = 800;
+      const palette = ["#2563eb", "#06b6d4", "#8b5cf6", "#ec4899", "#f97316", "#10b981", "#0ea5e9"];
+
+      function rebuildCanvasNodes() {
+        w = canvas.width = window.innerWidth || 360;
+        h = canvas.height = window.innerHeight || 640;
+        const scale = Math.max(w / MAP_W, h / MAP_H);
+        const ox = (w - MAP_W * scale) / 2;
+        const oy = (h - MAP_H * scale) / 2;
+        const c = city();
+        nodes = c.hubs.map(n => ({
+          ...n,
+          px: ox + n.x * MAP_W * scale,
+          py: oy + n.y * MAP_H * scale,
+          glow: 0,
+          color: "#94a3b8"
+        }));
+        pulses = Array.from({ length: Math.min(8, c.edges.length) }, (_, i) => {
+          const e = c.edges[i % c.edges.length];
+          return {
+            a: e[0],
+            b: e[1],
+            t: Math.random(),
+            speed: 0.0045 + Math.random() * 0.0035,
+            color: palette[i % palette.length]
+          };
+        });
+      }
+
+      const findNode = id => nodes.find(n => n.id === id);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeInOut = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+      function draw() {
+        const edges = city().edges;
+        if (w > 0 && h > 0 && edges.length) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+          ctx.lineWidth = 1.4;
+          for (const [aId, bId] of edges) {
+            const a = findNode(aId), b = findNode(bId);
+            if (!a || !b) continue;
+            ctx.beginPath();
+            ctx.moveTo(a.px, a.py);
+            ctx.lineTo(b.px, b.py);
+            ctx.stroke();
+          }
+          for (const p of pulses) {
+            p.t += p.speed;
+            const a = findNode(p.a), b = findNode(p.b);
+            if (!a || !b) continue;
+            const et = easeInOut(Math.min(p.t, 1));
+            const x = lerp(a.px, b.px, et), y = lerp(a.py, b.py, et);
+            const tailT = Math.max(0, p.t - 0.28);
+            const tx = lerp(a.px, b.px, easeInOut(tailT)), ty = lerp(a.py, b.py, easeInOut(tailT));
+            ctx.save();
+            ctx.beginPath();
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = 0.55;
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = "round";
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.restore();
+            if (p.t >= 1) {
+              b.glow = 0.85;
+              b.color = p.color;
+              const nextEdges = edges.filter(e => e[0] === p.b || e[1] === p.b);
+              const chosen = nextEdges[Math.floor(Math.random() * nextEdges.length)] || edges[0];
+              p.a = p.b;
+              p.b = chosen[0] === p.b ? chosen[1] : chosen[0];
+              p.t = 0;
+              p.color = palette[Math.floor(Math.random() * palette.length)];
+            }
+          }
+          ctx.font = "600 10px system-ui, sans-serif";
+          for (const n of nodes) {
+            if (n.glow > 0.02) {
+              ctx.beginPath();
+              ctx.fillStyle = n.color;
+              ctx.globalAlpha = n.glow * 0.35;
+              ctx.arc(n.px, n.py, 5.5 + n.glow * 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.globalAlpha = Math.min(0.95, 0.35 + n.glow * 0.6);
+              ctx.arc(n.px, n.py, 2.3, 0, Math.PI * 2);
+              ctx.fill();
+              n.glow *= 0.93;
+            } else {
+              ctx.beginPath();
+              ctx.fillStyle = "rgba(100, 116, 139, 0.45)";
+              ctx.globalAlpha = 1;
+              ctx.arc(n.px, n.py, 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "rgba(71, 85, 105, 0.48)";
+            ctx.fillText(n.label, n.px + 5, n.py + 3);
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", rebuildCanvasNodes);
+      rebuildCanvasNodes();
+      requestAnimationFrame(draw);
+
+      // =====================================================================
+      // 6. UI STRINGS, MEMES, TIPS & INSET CITY SWITCHER
+      // =====================================================================
+      const FUNNY_MEMES = {
+        hi: [
+          "अरे भाई जल्दी बोल, कल सुबह पनवेल निकलना है!",
+          "अरे भाई क्या गलत जानकारी दे रहे हो? मैं कोई सर्च इंजन नहीं हूँ, लोकल ट्रैवल गाइड हूँ!",
+          "अरे पागल हो क्या? सही से स्टॉप या रूट लिख भाई।",
+          "उठा ले रे बाबा! ये क्या टाइप कर दिया?",
+          "ये बाबूराव का स्टाइल है—मगर बिना सही स्टॉप के सवारी नहीं मिलेगी!"
+        ],
+        en: [
+          "Arre bhai jaldi bol, kal subah Panvel nikalna hai!",
+          "What wrong info are you searching? I'm a Local Travel Guide, not Google Baba!",
+          "Are you crazy? Type a proper stop or route number!",
+          "Utha le re baba! What on earth did you just type?",
+          "Arre kehna kya chahte ho? Enter valid stops or route like 'Gwalior to Bhopal' or 'Route 2'!"
+        ]
+      };
+      const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      const MORAR_LOOP_TEXT = {
+        en: "Morar Loop (Baradari Morar → Civil Hospital → 7 No. → MH → Baradari Morar)",
+        hi: "मुरार लूप (बारादरी मुरार → सिविल हॉस्पिटल → 7 नं. → MH → बारादरी मुरार)"
+      };
+      const PHOOLBAGH_WARN = {
+        en: "Diversion Note: Due to construction at Phoolbagh, Routes 8 & 2 pass near Baija Tal / Gwalior Zoo between Padav and Nadi Gate.",
+        hi: "डायवर्ज़न नोट: फूल बाग कंस्ट्रक्शन के कारण अभी रूट 8 व रूट 2 पड़ाव और नदी गेट के बीच बैजा ताल / ग्वालियर ज़ू की साइड से होकर जाते हैं।"
+      };
+      const TIGRA_TIP = {
+        en: "Last Mile to Tigra Dam: Reach Girwai Naka / Gol Pahadiya first, then take a sharing or private auto to Tigra Dam.",
+        hi: "तिघरा डैम आखिरी हिस्सा: पहले गिरवाई नाका / गोल पहाड़िया पहुँचें, वहाँ से शेयरिंग या प्राइवेट ऑटो लेकर तिघरा डैम जाएँ।"
+      };
+      const CANCER_TIP = {
+        en: "Cancer Pahadi Tip: Reach Jayarogya (JA) / GRMC via R-9 or R-113. Take a left and sharing auto up the hill for Cancer Hospital & Mandhare Ki Mata Mandir.",
+        hi: "कैंसर पहाड़ी टिप: R-9 या R-113 से जयारोग्य (JA) / GRMC पहुँचें। वहाँ से लेफ़्ट लेकर शेयरिंग ऑटो से कैंसर पहाड़ी पर ऊपर कैंसर हॉस्पिटल व मांढरे की माता मंदिर जाएँ।"
+      };
+      const GWL_HOSP_TIP = {
+        en: "Gwalior Civil Hospital (Aamkhoh): Located near Aamkhoh / Bus Stand on Routes 9 & 113. For Civil Hospital Morar, search 'Morar Hospital' (Route 6).",
+        hi: "ग्वालियर सिविल हॉस्पिटल (आमखो): यह आमखो / बस स्टैंड के पास रूट 9 व 113 पर है। मुरार सिविल हॉस्पिटल के लिए 'मुरार हॉस्पिटल' (रूट 6) सर्च करें।"
+      };
+
+      const UI = {
+        en: {
+          brandTitle: "Travel Guide",
+          tabChat: "Chat",
+          tabRoutes: "Routes",
+          ask: "Ask",
+          clear: "Clear chat",
+          routesHeadPrefix: "All Routes in",
+          routesSub: "Bi-directional corridors with exact stop order, diversions, loop rules, fares, and timings.",
+          voiceErr: "Voice search is not supported in this browser (try Chrome).",
+          listening: "Listening... edit text if needed, then click Ask.",
+          voiceReady: "Text filled (no auto-search). Edit if needed and click Ask.",
+          copy: "Copy",
+          copied: "Copied",
+          showFull: "+ Show full route",
+          hideFull: "− Hide extra stops",
+          forwardPill: "Forward",
+          reversePill: "Reverse / Return",
+          fullRoutePill: "Full Corridor · Bi-Directional",
+          intercityPill: "Shortest Intercity Route",
+          strictLoop: "STRICT return loop",
+          optLoop: "OPTIONAL loop",
+          connectingTitle: "Connecting routes through",
+          allRoutesTitle: "All Routes in",
+          allRoutesHint: "Tip: Type a specific route name (e.g. Route 2) or From → To to open its vertical timeline.",
+          directTitle: "Direct routes found",
+          interchangeTitle: "Best route with interchange",
+          citySearchPh: "Search city (Gwalior, Shivpuri, Guna, Sagar, Vidisha, Bhopal)..."
+        },
+        hi: {
+          brandTitle: "ट्रैवल गाइड",
+          tabChat: "चैट",
+          tabRoutes: "रूट्स",
+          ask: "पूछें",
+          clear: "चैट साफ़ करें",
+          routesHeadPrefix: "सभी रूट्स —",
+          routesSub: "बाइ-डायरेक्शनल कॉरिडोर, डायवर्ज़न, लूप नियम, किराया और टाइमिंग के साथ।",
+          voiceErr: "इस ब्राउज़र में वॉइस सर्च उपलब्ध नहीं है (Chrome इस्तेमाल करें)।",
+          listening: "सुन रहा हूँ... ज़रूरत हो तो टेक्स्ट सुधारें, फिर Ask दबाएँ।",
+          voiceReady: "टेक्स्ट भर गया है (ऑटो-सर्च बंद)। चाहें तो सुधारें और Ask दबाएँ।",
+          copy: "कॉपी",
+          copied: "कॉपी हो गया",
+          showFull: "+ पूरा रूट दिखाएँ",
+          hideFull: "− बाकी स्टॉप छुपाएँ",
+          forwardPill: "सीधा रूट",
+          reversePill: "रिवर्स / रिटर्न",
+          fullRoutePill: "पूरा रूट · दोनों दिशाओं में",
+          intercityPill: "सबसे छोटा इंटरसिटी रूट",
+          strictLoop: "स्ट्रिक्ट रिटर्न लूप",
+          optLoop: "ऑप्शनल लूप",
+          connectingTitle: "यहाँ से गुजरने वाले कनेक्टिंग रूट्स",
+          allRoutesTitle: "सभी रूट्स —",
+          allRoutesHint: "टिप: किसी एक रूट की टाइमलाइन देखने के लिए उस रूट का नाम (जैसे रूट 2) या कहाँ से कहाँ जाना है लिखें।",
+          directTitle: "सीधे रूट्स मिले",
+          interchangeTitle: "इंटरचेंज के साथ सबसे अच्छा रूट",
+          citySearchPh: "शहर खोजें (Gwalior, Shivpuri, Guna, Sagar, Vidisha, Bhopal)..."
+        }
+      };
+
+      const TL_TAGS = {
+        en: {
+          "Parshuram Chowk": "R-9 turns to Govindpuri",
+          "High Court": "Alkapuri / New High Court",
+          "Jayarogya Hospital": "GRMC · Left auto to Cancer Pahadi & Mandhare Ki Mata",
+          "Aamkhoh": "Near Gwalior Civil Hospital & Ayurvedic College",
+          "Civil Hospital Morar": "Morar Hospital (R-6)",
+          "Phoolbagh": "Diversion via Baija Tal / Zoo",
+          "Gol Pahadiya": "Girwai Naka · Auto to Tigra Dam",
+          "Gola Ka Mandir": "Near Sun Temple",
+          "Kilagate": "Gwalior Fort & Koteshwar",
+          "Pitambara Peeth": "Famous Shakti Peeth (8 min from Bus Stand)",
+          "Sonagiri Turn": "Sharing auto to Sonagiri Jain Temples",
+          "Bateshwar Temples": "Historic temple cluster near Padavali & Mitawali",
+          "Orchha Railway Station": "Direct sharing autos to Ram Raja Temple (~15 min) & Jhansi",
+          "Orchha Ram Raja Temple": "Heart of Orchha · Walking distance to Jahangir Mahal",
+          "Elite Chauraha": "Main central junction of Jhansi city",
+          "Jhansi Fort (Rani Mahal)": "Historic Rani Lakshmibai Fort",
+          "Datia Bus Stand": "Shortest interchange hub between Bhind & Jhansi",
+          "Biaora (Rajgarh)": "NH-46 / NH-52 major highway junction",
+          "Sanchi Stupa": "UNESCO World Heritage Buddhist Monument"
+        },
+        hi: {
+          "Parshuram Chowk": "यहाँ से R-9 गोविंदपुरी मुड़ता है",
+          "High Court": "अलकापुरी / न्यू हाई कोर्ट",
+          "Jayarogya Hospital": "GRMC · लेफ़्ट ऑटो से कैंसर पहाड़ी व मांढरे की माता",
+          "Aamkhoh": "ग्वालियर सिविल हॉस्पिटल व आयुर्वेदिक कॉलेज के पास",
+          "Civil Hospital Morar": "मुरार हॉस्पिटल (R-6)",
+          "Phoolbagh": "बैजा ताल / ज़ू साइड डायवर्ज़न",
+          "Gol Pahadiya": "गिरवाई नाका · तिघरा डैम ऑटो",
+          "Gola Ka Mandir": "सन टेंपल के पास",
+          "Kilagate": "ग्वालियर फोर्ट व कोटेश्वर",
+          "Pitambara Peeth": "प्रसिद्ध शक्तिपीठ (बस स्टैंड से ~8 मिनट)",
+          "Sonagiri Turn": "सोनगिरि जैन मंदिरों के लिए शेयरिंग ऑटो",
+          "Bateshwar Temples": "पडावली व मितावली के पास ऐतिहासिक मंदिर समूह",
+          "Orchha Railway Station": "राम राजा मंदिर (~15 मिनट) व झाँसी के लिए सीधी शेयरिंग ऑटो",
+          "Orchha Ram Raja Temple": "ओरछा का मुख्य मंदिर · जहांगीर महल पास में",
+          "Elite Chauraha": "झाँसी शहर का मुख्य केंद्र चौराहा",
+          "Jhansi Fort (Rani Mahal)": "ऐतिहासिक रानी लक्ष्मीबाई किला",
+          "Datia Bus Stand": "भिंड और झाँसी के बीच सबसे छोटा इंटरचेंज हब",
+          "Biaora (Rajgarh)": "NH-46 / NH-52 प्रमुख हाईवे जंक्शन",
+          "Sanchi Stupa": "यूनेस्को विश्व धरोहर बौद्ध स्तूप"
+        }
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      const cityModal = document.getElementById("cityModal");
+      const cityTrigger = document.getElementById("cityTrigger");
+      const citySearchInput = document.getElementById("citySearchInput");
+
+      function renderCityList(filter = "") {
+        const q = filter.toLowerCase().trim();
+        const entries = Object.entries(CITIES).filter(([key, c]) =>
+          !q ||
+          key.includes(q) ||
+          c.searchKeys.some(k => k.includes(q)) ||
+          c.subEn.toLowerCase().includes(q) ||
+          c.subHi.includes(q)
+        );
+        document.getElementById("cityList").innerHTML = entries.map(([key, c]) => `
+          <button type="button" class="city-option ${key === currentCity ? "active" : ""}" data-city="${key}">
+            <div>
+              <div class="city-option-title">${currentLang === "hi" ? c.nameHi : c.nameEn}</div>
+              <div class="city-option-sub">${currentLang === "hi" ? c.subHi : c.subEn}</div>
+            </div>
+            <span class="city-badge">${c.routes.length} routes</span>
+          </button>
+        `).join("");
+
+        document.querySelectorAll(".city-option").forEach(btn => {
+          btn.addEventListener("click", () => {
+            switchCity(btn.dataset.city);
+            cityModal.classList.remove("open");
+            cityTrigger.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+
+      function switchCity(newCityKey, keepChat = false) {
+        if (!CITIES[newCityKey] || newCityKey === currentCity) return;
+        currentCity = newCityKey;
+        if (!keepChat) {
+          document.getElementById("chat-results").innerHTML = "";
+          document.getElementById("clearChatBtn").style.display = "none";
+          document.getElementById("composerWrap").classList.remove("docked");
+          document.getElementById("voiceHint").textContent = "";
+        }
+        rebuildCanvasNodes();
+        applyUiLanguage();
+        showToast(currentLang === "hi" ? `${city().nameHi} चुना गया` : `Switched to ${city().nameEn}`);
+      }
+
+      cityTrigger.addEventListener("click", () => {
+        const open = cityModal.classList.toggle("open");
+        cityTrigger.setAttribute("aria-expanded", String(open));
+        if (open) {
+          citySearchInput.value = "";
+          renderCityList("");
+          setTimeout(() => citySearchInput.focus(), 40);
+        }
+      });
+
+      cityModal.addEventListener("click", e => {
+        if (e.target === cityModal) {
+          cityModal.classList.remove("open");
+          cityTrigger.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      citySearchInput.addEventListener("input", e => renderCityList(e.target.value));
+
+      // =====================================================================
+      // 7. ROUTE NAME / ID LOOKUP + BILINGUAL SEARCH ENGINE
+      // =====================================================================
+      function findRouteByQuery(raw) {
+        const q = raw.toLowerCase().replace(/[?!.,;:()"']/g, " ").replace(/\s+/g, " ").trim();
+        if (!q || /\b(se|से|to|from|between|->|→)\b/i.test(q)) return null;
+
+        const checkCityRoutes = (cityKey) => {
+          const routes = CITIES[cityKey].routes;
+          for (const r of routes) {
+            const idClean = r.id.toLowerCase();
+            const idNoHyphen = idClean.replace(/-/g, "");
+            const numPart = idClean.replace(/^r-/, "");
+            const nameClean = r.name.toLowerCase();
+            const aliases = (r.routeAliases || []).map(a => a.toLowerCase());
+
+            if (
+              q === idClean ||
+              q === idNoHyphen ||
+              q === `route ${numPart}` ||
+              q === `route no ${numPart}` ||
+              q === `रूट ${numPart}` ||
+              q === `रूट नंबर ${numPart}` ||
+              q === nameClean ||
+              aliases.includes(q)
+            ) {
+              return { route: r, cityKey };
+            }
+          }
+          if (q.length >= 6) {
+            for (const r of routes) {
+              if (r.name.toLowerCase().includes(q)) {
+                return { route: r, cityKey };
+              }
+            }
+          }
+          return null;
+        };
+
+        const localHit = checkCityRoutes(currentCity);
+        if (localHit) return localHit;
+
+        for (const key of Object.keys(CITIES)) {
+          if (key === currentCity) continue;
+          const otherHit = checkCityRoutes(key);
+          if (otherHit) return otherHit;
+        }
+        return null;
+      }
+
+      // Renders single route WITH vertical timeline (only when user searches a specific route)
+      function renderSingleRouteFull(route, lang = currentLang) {
+        const hasPhool = route.stops.includes("Phoolbagh");
+        const first = route.stops[0];
+        const last = route.stops[route.stops.length - 1];
+        const totalMin = route.mins[route.mins.length - 1] || 20;
+        const farePill = route.fare ? `<span class="fare-pill">${route.fare}</span>` : "";
+        const noteText = lang === "hi" ? route.noteHi : route.noteEn;
+
+        const headline = lang === "hi"
+          ? `${route.name}: <b>${first}</b> से <b>${last}</b> (कुल ~<b>${totalMin} मिनट</b> · ${route.stops.length} स्टॉप्स)`
+          : `${route.name}: <b>${first}</b> ↔ <b>${last}</b> (Total ~<b>${totalMin} min</b> · ${route.stops.length} stops)`;
+
+        return `
+          <div class="slice-card" style="--rc:${route.color};">
+            <span class="route-pill" style="--rc:${route.color};">${route.id}</span>
+            <span class="dir-pill" style="--rc:${route.color};">${UI[lang].fullRoutePill}</span>
+            ${farePill}
+            <div class="summary-line">${headline}</div>
+            <div class="meta-line">${lang === "hi" ? "समय" : "Timing"}: ${route.timing} · ${lang === "hi" ? "हर" : "Every"} ${route.freq}</div>
+            ${noteText ? `<div class="route-note-inline">${noteText}</div>` : ""}
+            ${loopBadgeHTML(route, lang)}
+            ${hasPhool ? `<div class="warn-badge">${PHOOLBAGH_WARN[lang]}</div>` : ""}
+            ${buildInlineTimeline(route, null, null, false, lang)}
+          </div>
+        `;
+      }
+
+      // Renders all routes of a city WITHOUT vertical timeline (clean overview cards)
+      function renderCityRoutesOverview(targetCityKey, lang = currentLang) {
+        const c = CITIES[targetCityKey];
+        const cName = lang === "hi" ? c.nameHi : c.nameEn;
+        return `
+          <div class="fuzzy-tag">${UI[lang].allRoutesTitle} ${cName} (${c.routes.length})</div>
+          <div class="meta-line" style="margin-bottom:8px;">${UI[lang].allRoutesHint}</div>
+        ` + c.routes.map((r, i) => `
+          <div class="slice-card" style="--rc:${r.color}; animation-delay:${i * 65}ms;">
+            <span class="route-pill" style="--rc:${r.color};">${r.id}</span>
+            ${r.fare ? `<span class="fare-pill">${r.fare}</span>` : ""}
+            <div class="summary-line">${r.name} · ${r.stops[0]} ↔ ${r.stops[r.stops.length - 1]}</div>
+            <div class="slice-stops">${r.stops.join(" ↔ ")}</div>
+            <div class="meta-line">${r.timing} · ${r.freq}</div>
+            ${loopBadgeHTML(r, lang)}
+          </div>
+        `).join("");
+      }
+
+      function cleanNaturalLanguage(raw) {
+        return raw
+          .toLowerCase()
+          .replace(/[?!.,;:()"']/g, " ")
+          .replace(/\b(how (do i|can i|could i|should i|to|will i) (go|reach|get|travel|commute)|what is the (best |fastest |shortest )?(route|tempo|bus|way)|which (tempo|route|auto|bus) (goes|is best|to take|should i take|runs)|where is|tell me (the )?(route|way|tempo|bus)|show me|give me|can you|i want to (go|reach|get|travel)|i need to (go|reach|get|travel)|want to (go|reach|get|travel)|need to (go|reach|get|travel)|going|travelling|traveling|direction|directions|way|please|pls|plz|kindly|bhai|yaar|bro|ka rasta|kaise jaye|kaise jaaye|kahan hai|kidhar hai)\b/gi, " ")
+          .replace(/\b(tempo|route|auto|bus)\b(?!\s*stand)/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          }
+        }
+        return dp[m][n];
+      }
+
+      function detectCityName(seg) {
+        const t = seg.toLowerCase().replace(/[?!.,]/g, "").trim();
+        if (!t || /(station|temple|mandir|fort|kila|mahal|peeth|chauraha|chowk|bazaar|university|college|hospital)/i.test(t)) return null;
+        for (const [key, c] of Object.entries(CITIES)) {
+          if (c.searchKeys.some(k => t === k || new RegExp(`(^|\\s)${k}(\\s|$)`, "i").test(t))) return key;
+        }
+        return null;
+      }
+
+      function splitOriginDestination(raw) {
+        const cleaned = cleanNaturalLanguage(raw);
+
+        const betweenMatch = cleaned.match(/^between\s+(.+?)\s+and\s+(.+)$/i);
+        if (betweenMatch) return [betweenMatch[1].trim(), betweenMatch[2].trim()];
+
+        const reverseOrderMatch = cleaned.match(/^(?:to|reach|for)\s+(.+?)\s+from\s+(.+)$/i);
+        if (reverseOrderMatch) return [reverseOrderMatch[2].trim(), reverseOrderMatch[1].trim()];
+
+        const strippedFrom = cleaned.replace(/^(?:from|se|से)\s+/i, "");
+        const parts = strippedFrom
+          .split(/\s+(?:se|से|to|towards|till|until|->|→)\s+/i)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        return parts;
+      }
+
+      function resolveSegmentInCity(seg, targetCityKey = currentCity) {
+        const t = seg.toLowerCase().replace(/[?!.,]/g, "").trim();
+        if (!t) return null;
+
+        if (targetCityKey === "gwalior") {
+          if (/(parashuram|parshuram|परशुराम|परशूराम)/i.test(t)) return { stop: "Parshuram Chowk", fuzzy: false, city: "gwalior" };
+          if (/(morar|murar|मुरार)/i.test(t) && /(hospital|hosp|हॉस्पिटल|अस्पताल)/i.test(t)) return { stop: "Civil Hospital Morar", fuzzy: false, city: "gwalior" };
+          if (/(gwalior|amkho|aamkhoh|ग्वालियर|आमखो)/i.test(t) && /(hospital|hosp|हॉस्पिटल|अस्पताल)/i.test(t)) return { stop: "Aamkhoh", fuzzy: false, city: "gwalior" };
+          if (/(30\s*pul|tees\s*pul|unth|oont|ऊँट|ऊंट)/i.test(t)) return { stop: "Unth Pul", fuzzy: false, city: "gwalior" };
+          if (/(pahadiya|pahariya|girwai|पहाड़िया|पहाडिया|गिरवाई|tigra|तिघरा)/i.test(t)) return { stop: "Gol Pahadiya", fuzzy: false, city: "gwalior" };
+          if (/(gole|gola|गोले|गोला)/i.test(t) && /(mandir|मंदिर)/i.test(t)) return { stop: "Gola Ka Mandir", fuzzy: false, city: "gwalior" };
+          if (/(sun temple|surya mandir|sur mandir|सन टेंपल|सूर्य मंदिर)/i.test(t)) return { stop: "Gola Ka Mandir", fuzzy: false, city: "gwalior" };
+          if (/(krg|केआरजी)/i.test(t)) return { stop: "KRG College", fuzzy: false, city: "gwalior" };
+          if (/(gargaj|गर्गज)/i.test(t)) return { stop: "Gargaj Ke Hanuman", fuzzy: false, city: "gwalior" };
+          if (/(hanuman|हनुमान)/i.test(t)) return { stop: "Hanuman Chauraha", fuzzy: false, city: "gwalior" };
+          if (/(^|\s)12(\s|$)/.test(t)) return { stop: "Baradari Morar", fuzzy: false, city: "gwalior" };
+        }
+
+        const entries = [];
+        for (const [canon, list] of Object.entries(CITIES[targetCityKey].aliases)) for (const al of list) entries.push({ canon, al });
+        entries.sort((a, b) => b.al.length - a.al.length);
+
+        for (const e of entries) {
+          if (t === e.al || t.includes(e.al)) return { stop: e.canon, fuzzy: false, city: targetCityKey };
+        }
+
+        let best = null, bestScore = Infinity;
+        for (const e of entries) {
+          if (Math.abs(e.al.length - t.length) <= 3 && t.length >= 4) {
+            const d = levenshtein(t, e.al);
+            if (d <= (e.al.length <= 6 ? 1 : 2) && d < bestScore) { bestScore = d; best = e.canon; }
+          }
+        }
+        if (best) return { stop: best, fuzzy: bestScore > 0, city: targetCityKey };
+
+        const words = t.split(/\s+/);
+        for (const w of words) {
+          if (w.length < 3 || ["ke", "ka", "ki", "ko", "mein", "me", "hai", "se", "to", "from", "the", "and", "near", "for", "at", "in"].includes(w)) continue;
+          for (const e of entries) {
+            if (Math.abs(e.al.length - w.length) > 2) continue;
+            const d = levenshtein(w, e.al);
+            if (d <= (e.al.length <= 4 ? 1 : 2) && d < bestScore) { bestScore = d; best = e.canon; }
+          }
+        }
+        return best ? { stop: best, fuzzy: bestScore > 0, city: targetCityKey } : null;
+      }
+
+      function resolveSegmentSmart(seg) {
+        const local = resolveSegmentInCity(seg, currentCity);
+        if (local) return local;
+        for (const key of Object.keys(CITIES)) {
+          if (key !== currentCity) {
+            const o = resolveSegmentInCity(seg, key);
+            if (o) return o;
+          }
+        }
+        return null;
+      }
+
+      function findInterchangePath(start, end, targetCityKey = currentCity) {
+        if (start === end) return null;
+        const adj = {};
+        CITIES[targetCityKey].routes.forEach(r => {
+          for (let i = 0; i < r.stops.length - 1; i++) {
+            const a = r.stops[i], b = r.stops[i + 1];
+            const dt = Math.max(2, Math.abs((r.mins[i + 1] || 0) - (r.mins[i] || 0)));
+            (adj[a] = adj[a] || []).push({ to: b, route: r, dt, isReverse: false });
+            (adj[b] = adj[b] || []).push({ to: a, route: r, dt, isReverse: true });
+          }
+        });
+        const q = [[{ stop: start, route: null, dt: 0, isReverse: false }]], visited = new Set([start]);
+        while (q.length) {
+          const path = q.shift(), curr = path[path.length - 1].stop;
+          if (curr === end) {
+            const legs = [];
+            for (let i = 1; i < path.length; i++) {
+              const st = path[i];
+              if (!legs.length || legs[legs.length - 1].route.id !== st.route.id) {
+                legs.push({ route: st.route, stops: [path[i - 1].stop, st.stop], mins: st.dt, isReverse: st.isReverse });
+              } else {
+                legs[legs.length - 1].stops.push(st.stop);
+                legs[legs.length - 1].mins += st.dt;
+              }
+            }
+            return legs;
+          }
+          for (const e of (adj[curr] || [])) {
+            if (!visited.has(e.to)) {
+              visited.add(e.to);
+              q.push([...path, { stop: e.to, route: e.route, dt: e.dt, isReverse: e.isReverse }]);
+            }
+          }
+        }
+        return null;
+      }
+
+      const loopBadgeHTML = (r, lang = currentLang) => r.loopType
+        ? `<div class="loop-badge" style="--rc:${r.color}">${r.loopType === "strict" ? UI[lang].strictLoop : UI[lang].optLoop}: ${MORAR_LOOP_TEXT[lang]}</div>` : "";
+
+      function buildInlineTimeline(route, sliceFrom, sliceTo, isReverse = false, lang = currentLang) {
+        const stops = isReverse ? [...route.stops].reverse() : [...route.stops];
+        const rawMins = isReverse ? [...route.mins].reverse() : [...route.mins];
+        const base = rawMins[0] || 0;
+        const relMins = rawMins.map(m => Math.max(0, Math.abs(m - base)));
+        const hasSlice = sliceFrom && sliceTo;
+        let minIdx = 0, maxIdx = stops.length - 1;
+        if (hasSlice) {
+          const i = stops.indexOf(sliceFrom), j = stops.indexOf(sliceTo);
+          if (i !== -1 && j !== -1) {
+            minIdx = Math.min(i, j);
+            maxIdx = Math.max(i, j);
+          }
+        }
+        const sliceStart = relMins[minIdx] || 0;
+        const hiddenCount = hasSlice ? (stops.length - (maxIdx - minIdx + 1)) : 0;
+        let stepOrder = 0;
+
+        const rows = stops.map((st, idx) => {
+          const on = !hasSlice || (idx >= minIdx && idx <= maxIdx);
+          const end = idx === minIdx || idx === maxIdx;
+          const tag = TL_TAGS[lang][st];
+          const animIdx = on ? stepOrder++ : 0;
+          const timeVal = hasSlice && on ? Math.max(0, relMins[idx] - sliceStart) : relMins[idx];
+          return `<div class="tl-stop ${on ? "on" : "dimmed"} ${end ? "end" : ""}" style="--rc:${route.color}; --i:${animIdx}">
+            <div class="tl-time">+${timeVal}m</div>
+            <div class="tl-rail"><div class="tl-line ${on ? "on" : ""}" style="--rc:${route.color}; --i:${animIdx}"></div><div class="tl-dot" style="--rc:${route.color}; --i:${animIdx}"></div></div>
+            <div><div class="tl-name">${st}</div>${tag ? `<div class="tl-tag ${st === "Phoolbagh" ? "warn" : ""}" style="--rc:${route.color}">${tag}</div>` : ""}</div>
+          </div>`;
+        }).join("");
+
+        const toggleBtn = hiddenCount > 0
+          ? `<button type="button" class="toggle-full-btn" style="--rc:${route.color}">${UI[lang].showFull} (${hiddenCount})</button>`
+          : "";
+
+        return `<div class="inline-tl" style="--rc:${route.color}">${rows}${toggleBtn}</div>`;
+      }
+
+      function formatLegs(legs, heading, lang, extraTip = "", customBadge = null) {
+        const themeCol = legs[0]?.route?.color || "#2563eb";
+        return `<div class="fuzzy-tag" style="--rc:${themeCol}">${heading} (${legs.length})</div>` + legs.map((l, i) => {
+          const from = l.stops[0], to = l.stops[l.stops.length - 1];
+          const hasPhool = l.stops.includes("Phoolbagh");
+          const dirLabel = customBadge || (l.isReverse ? UI[lang].reversePill : UI[lang].forwardPill);
+          const farePill = l.route.fare ? `<span class="fare-pill">${l.route.fare}</span>` : "";
+          const sentence = lang === "hi"
+            ? `${l.route.name} से <b>${from}</b> से <b>${to}</b> तक जाएँ — लगभग <b>${l.mins} मिनट</b> में पहुँच जाएँगे।`
+            : `Take <b>${l.route.name}</b> from <b>${from}</b>, you will reach <b>${to}</b> in ~<b>${l.mins} min</b>.`;
+          return `<div class="slice-card" style="--rc:${l.route.color}; animation-delay:${i * 140}ms;">
+            <span class="route-pill" style="--rc:${l.route.color};">${l.route.id}</span>
+            <span class="dir-pill" style="--rc:${l.route.color};">${dirLabel}</span>
+            ${farePill}
+            <div class="summary-line">${sentence}</div>
+            <div class="meta-line">${l.route.timing} · ${l.route.freq}</div>
+            ${loopBadgeHTML(l.route, lang)}
+            ${hasPhool ? `<div class="warn-badge">${PHOOLBAGH_WARN[lang]}</div>` : ""}
+            ${buildInlineTimeline(l.route, from, to, Boolean(l.isReverse), lang)}
+          </div>`;
+        }).join("") + extraTip;
+      }
+
+      function runQuery(raw) {
+        const lang = replyLang(raw);
+        document.getElementById("composerWrap").classList.add("docked");
+        document.getElementById("clearChatBtn").style.display = "block";
+        const lower = raw.toLowerCase().trim();
+        let reply = "", themeColor = null;
+
+        const tigraTip = /(tigra|तिघरा)/i.test(lower) ? `<div class="info-badge">${TIGRA_TIP[lang]}</div>` : "";
+        const cancerTip = /(cancer|mandhare|mandhre|madre|mate ki mata|ayurved|grmc|gajra|कैंसर|मांढरे|मादरे|आयुर्वेद|गजरा)/i.test(lower) ? `<div class="info-badge">${CANCER_TIP[lang]}</div>` : "";
+        const gwlHospTip = /(gwalior|amkho|aamkhoh|ग्वालियर|आमखो)/i.test(lower) && /(hospital|hosp|हॉस्पिटल|अस्पताल)/i.test(lower) ? `<div class="info-badge">${GWL_HOSP_TIP[lang]}</div>` : "";
+        const extraTips = tigraTip + cancerTip + gwlHospTip;
+
+        // 1. FAQs shortcut
+        if (/^(faq|faqs|questions|सवाल|प्रश्न)$/i.test(lower)) {
+          reply = `<div class="fuzzy-tag">${lang === "hi" ? "प्रमुख प्रश्नोत्तर" : "Top Transit FAQs"}</div>` +
+            CURATED_FAQS.slice(0, 6).map((f, i) => `
+              <div class="slice-card" style="--rc:#0f172a; animation-delay:${i * 75}ms;">
+                <div class="summary-line">${lang === "hi" ? f.qHi : f.qEn}</div>
+                <div class="slice-stops">${lang === "hi" ? f.aHi : f.aEn}</div>
+              </div>
+            `).join("");
+        } else {
+          // 2. Specific Route ID or Name -> OPENS VERTICAL TIMELINE
+          const matchedRouteObj = findRouteByQuery(raw);
+          if (matchedRouteObj) {
+            if (matchedRouteObj.cityKey !== currentCity) switchCity(matchedRouteObj.cityKey, true);
+            themeColor = matchedRouteObj.route.color;
+            reply = renderSingleRouteFull(matchedRouteObj.route, lang);
+          } else {
+            // 3. City Name -> SHOWS ALL CITY ROUTES WITHOUT VERTICAL TIMELINE
+            const soloCityMatch = detectCityName(lower);
+            const isCityAll = /(how many|kitne|कितने|all routes|सभी रूट)/i.test(lower) ||
+              (soloCityMatch && lower.split(/\s+/).length <= 2 && !/\b(se|से|to|from|between)\b/i.test(lower));
+
+            if (isCityAll) {
+              const targetKey = soloCityMatch || currentCity;
+              if (targetKey !== currentCity) switchCity(targetKey, true);
+              reply = renderCityRoutesOverview(targetKey, lang);
+            } else {
+              const parts = splitOriginDestination(raw);
+              const fromCity = parts[0] ? detectCityName(parts[0]) : null;
+              const toCity = parts[1] ? detectCityName(parts[1]) : null;
+
+              // 4. Inter-city shortest path (e.g., Gwalior -> Bhopal via NH-46 or Jhansi-Sagar)
+              if (parts.length >= 2 && fromCity && toCity && fromCity !== toCity) {
+                if (fromCity !== currentCity) switchCity(fromCity, true);
+                const legs = findShortestIntercityLegs(fromCity, toCity);
+                if (legs) {
+                  themeColor = legs[0].route.color;
+                  const total = legs.reduce((a, b) => a + b.mins, 0);
+                  const hrs = Math.floor(total / 60);
+                  const remMins = total % 60;
+                  const timeStr = hrs > 0
+                    ? (lang === "hi" ? `~${hrs} घंटे ${remMins} मिनट` : `~${hrs} hr ${remMins} min`)
+                    : (lang === "hi" ? `~${total} मिनट` : `~${total} min`);
+                  const heading = lang === "hi"
+                    ? `${CITIES[fromCity].nameHi} से ${CITIES[toCity].nameHi} · कुल ${timeStr}`
+                    : `${CITIES[fromCity].nameEn} to ${CITIES[toCity].nameEn} · Total ${timeStr}`;
+                  reply = formatLegs(legs, heading, lang, extraTips, UI[lang].intercityPill);
+                }
+              }
+
+              // 5. Intra-city Direct or Interchange path -> OPENS VERTICAL TIMELINE
+              if (!reply && parts.length >= 2) {
+                const a = resolveSegmentSmart(parts[0]), b = resolveSegmentSmart(parts[1]);
+                const targetKey = (a && b && a.city === b.city) ? a.city : (a ? a.city : currentCity);
+                if (targetKey !== currentCity) switchCity(targetKey, true);
+                if (a && b) {
+                  const legs = CITIES[targetKey].routes
+                    .filter(r => r.stops.includes(a.stop) && r.stops.includes(b.stop))
+                    .map(r => {
+                      const i = r.stops.indexOf(a.stop), j = r.stops.indexOf(b.stop);
+                      const isReverse = i > j;
+                      return {
+                        route: r,
+                        stops: isReverse ? r.stops.slice(j, i + 1).reverse() : r.stops.slice(i, j + 1),
+                        isReverse,
+                        mins: Math.max(3, Math.abs((r.mins[j] || 0) - (r.mins[i] || 0)))
+                      };
+                    });
+                  if (legs.length) {
+                    themeColor = legs[0].route.color;
+                    reply = formatLegs(legs, UI[lang].directTitle, lang, extraTips);
+                  } else {
+                    const interLegs = findInterchangePath(a.stop, b.stop, targetKey);
+                    if (interLegs) {
+                      themeColor = interLegs[0].route.color;
+                      reply = formatLegs(interLegs, UI[lang].interchangeTitle, lang, extraTips);
+                    }
+                  }
+                }
+              }
+
+              // 6. Single stop lookup -> SHOWS CONNECTING ROUTE CARDS WITHOUT VERTICAL TIMELINE
+              if (!reply) {
+                const single = resolveSegmentSmart(parts[0] || cleanNaturalLanguage(raw));
+                if (single) {
+                  if (single.city !== currentCity) switchCity(single.city, true);
+                  const matches = CITIES[single.city].routes.filter(r => r.stops.includes(single.stop));
+                  if (matches.length) {
+                    themeColor = matches[0].color;
+                    reply = extraTips + `<div class="fuzzy-tag" style="--rc:${matches[0].color}">${UI[lang].connectingTitle}: <b>${single.stop}</b> (${matches.length})</div>` +
+                      matches.map((r, i) => `
+                        <div class="slice-card" style="--rc:${r.color}; animation-delay:${i * 80}ms;">
+                          <span class="route-pill" style="--rc:${r.color};">${r.id}</span>
+                          ${r.fare ? `<span class="fare-pill">${r.fare}</span>` : ""}
+                          <div class="summary-line">${r.name} · ${r.stops[0]} ↔ ${r.stops[r.stops.length - 1]}</div>
+                          <div class="slice-stops">${r.stops.join(" ↔ ")}</div>
+                          <div class="meta-line">${r.timing} · ${r.freq}</div>
+                          ${loopBadgeHTML(r, lang)}
+                        </div>
+                      `).join("");
+                  }
+                }
+              }
+
+              if (!reply) reply = extraTips || `<b>${pickRandom(FUNNY_MEMES[lang])}</b>`;
+            }
+          }
+        }
+
+        const res = document.getElementById("chat-results");
+        const userEl = document.createElement("div");
+        userEl.className = "msg user";
+        userEl.textContent = raw;
+
+        const botEl = document.createElement("div");
+        botEl.className = themeColor ? "msg bot themed" : "msg bot";
+        if (themeColor) botEl.style.setProperty("--rc", themeColor);
+        botEl.innerHTML = `<div class="bot-body">${reply}</div><div class="msg-actions"><button type="button" class="mini-btn copy-btn">${UI[lang].copy}</button></div>`;
+
+        botEl.querySelectorAll(".toggle-full-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const tl = btn.closest(".inline-tl");
+            const expanded = tl.classList.toggle("expanded");
+            const hiddenCount = tl.querySelectorAll(".tl-stop.dimmed").length;
+            btn.textContent = expanded ? UI[lang].hideFull : `${UI[lang].showFull} (${hiddenCount})`;
+          });
+        });
+
+        botEl.querySelector(".copy-btn").addEventListener("click", function () {
+          navigator.clipboard?.writeText(botEl.querySelector(".bot-body").innerText.trim());
+          this.textContent = UI[lang].copied;
+          setTimeout(() => { this.textContent = UI[lang].copy; }, 1200);
+        });
+
+        res.appendChild(userEl);
+        res.appendChild(botEl);
+        setTimeout(() => {
+          document.getElementById("scrollArea").scrollTop = document.getElementById("scrollArea").scrollHeight;
+        }, 100);
+      }
+
+      function renderQuickChips() {
+        const list = currentLang === "hi" ? city().chipsHi : city().chipsEn;
+        document.getElementById("quickChips").innerHTML = list.map(txt =>
+          `<button type="button" class="q-chip" data-q="${txt}">${txt}</button>`
+        ).join("");
+        document.querySelectorAll(".q-chip").forEach(btn => {
+          btn.addEventListener("click", () => runQuery(btn.dataset.q));
+        });
+      }
+
+      function renderRoutes() {
+        document.getElementById("routes-list").innerHTML = city().routes.map(r => `
+          <article class="route-card" style="--rc:${r.color};">
+            <span class="route-pill" style="--rc:${r.color};">${r.id}</span>
+            ${r.fare ? `<span class="fare-pill">${r.fare}</span>` : ""}
+            <h3>${r.name} (${r.timing} · ${r.freq})</h3>
+            <p>${r.stops.join(" ↔ ")}</p>
+            ${loopBadgeHTML(r, currentLang)}
+            <div class="note">${currentLang === "hi" ? r.noteHi : r.noteEn}</div>
+          </article>
+        `).join("");
+        renderFaqDirectory();
+      }
+
+      function applyUiLanguage() {
+        const t = UI[currentLang], c = city(), cName = currentLang === "hi" ? c.nameHi : c.nameEn;
+        document.getElementById("langEn").classList.toggle("active", currentLang === "en");
+        document.getElementById("langHi").classList.toggle("active", currentLang === "hi");
+        document.getElementById("brandTitle").textContent = t.brandTitle;
+        document.getElementById("cityLabel").textContent = cName;
+        document.getElementById("tabChat").textContent = t.tabChat;
+        document.getElementById("tabRoutes").textContent = t.tabRoutes;
+        document.getElementById("askBtn").textContent = t.ask;
+        document.getElementById("clearChatBtn").textContent = t.clear;
+        document.getElementById("routesHead").textContent = `${t.routesHeadPrefix} ${cName}`;
+        document.getElementById("routesSub").textContent = t.routesSub;
+        document.getElementById("queryInput").placeholder = currentLang === "hi" ? c.placeholderHi : c.placeholderEn;
+        document.getElementById("citySearchInput").placeholder = t.citySearchPh;
+        renderQuickChips();
+        renderRoutes();
+      }
+
+      document.getElementById("tabChat").addEventListener("click", function () {
+        document.getElementById("home").classList.add("active");
+        document.getElementById("routes").classList.remove("active");
+        this.classList.add("active");
+        document.getElementById("tabRoutes").classList.remove("active");
+        document.getElementById("composerWrap").classList.remove("hidden");
+      });
+
+      document.getElementById("tabRoutes").addEventListener("click", function () {
+        document.getElementById("routes").classList.add("active");
+        document.getElementById("home").classList.remove("active");
+        this.classList.add("active");
+        document.getElementById("tabChat").classList.remove("active");
+        document.getElementById("composerWrap").classList.add("hidden");
+      });
+
+      document.getElementById("langEn").addEventListener("click", () => { currentLang = "en"; applyUiLanguage(); });
+      document.getElementById("langHi").addEventListener("click", () => { currentLang = "hi"; applyUiLanguage(); });
+
+      document.getElementById("clearChatBtn").addEventListener("click", () => {
+        document.getElementById("chat-results").innerHTML = "";
+        document.getElementById("clearChatBtn").style.display = "none";
+        document.getElementById("composerWrap").classList.remove("docked");
+        document.getElementById("voiceHint").textContent = "";
+        renderQuickChips();
+      });
+
+      document.getElementById("searchForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const inp = document.getElementById("queryInput"), raw = inp.value.trim();
+        if (!raw) return;
+        inp.value = "";
+        document.getElementById("voiceHint").textContent = "";
+        runQuery(raw);
+      });
+
+      let recognition = null;
+      document.getElementById("micBtn").addEventListener("click", () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return showToast(UI[currentLang].voiceErr);
+        const btn = document.getElementById("micBtn"), hint = document.getElementById("voiceHint");
+        if (recognition) { recognition.stop(); recognition = null; btn.classList.remove("listening"); return; }
+        recognition = new SR();
+        recognition.lang = currentLang === "hi" ? "hi-IN" : "en-IN";
+        recognition.interimResults = false;
+        btn.classList.add("listening");
+        hint.textContent = UI[currentLang].listening;
+        recognition.onresult = ev => {
+          const inp = document.getElementById("queryInput");
+          inp.value = ev.results[0][0].transcript;
+          inp.focus();
+          hint.textContent = UI[currentLang].voiceReady;
+        };
+        recognition.onend = () => { btn.classList.remove("listening"); recognition = null; };
+        recognition.onerror = () => { btn.classList.remove("listening"); recognition = null; hint.textContent = ""; showToast(UI[currentLang].voiceErr); };
+        recognition.start();
+      });
+
+      injectFaqJsonLd();
+      applyUiLanguage();
+    });
+  </script>
+</body>
+</html>
